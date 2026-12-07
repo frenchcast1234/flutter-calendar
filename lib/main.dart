@@ -27,6 +27,8 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
+  final CalendarController _controller = CalendarController();
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,15 +42,18 @@ class _MainPageState extends State<MainPage> {
         actions: [
           IconButton(
             onPressed: () {
-              
+              _controller.displayDate = DateTime.now();
             },
             icon: const Icon(Icons.today),
           ),
           IconButton(
             onPressed: () => setState(() {
-              
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => NewEvent()),
+              );
             }),
-            icon: const Icon(Icons.map),
+            icon: const Icon(Icons.add),
           ),
         ],
         iconTheme: IconThemeData(
@@ -56,16 +61,8 @@ class _MainPageState extends State<MainPage> {
         ),
       ),
       drawer: Drawer(width: MediaQuery.of(context).size.width * 0.9),
-      floatingActionButton: FloatingActionButton(
-        child: const Icon(Icons.add),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => NewEvent()),
-          );
-        },
-      ),
       body: SfCalendar(
+        controller: _controller,
         view: CalendarView.month,
         firstDayOfWeek: 1,
       ),
