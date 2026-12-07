@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:infinite_calendar_view/infinite_calendar_view.dart';
+import 'package:syncfusion_flutter_calendar/calendar.dart';
 
 void main() {
   runApp(const MyApp());
@@ -27,28 +27,6 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  final EventsController controller = EventsController();
-  int currentViewIndex = 0;
-
-  final List keys = [
-    GlobalKey<EventsMonthsState>(),
-    GlobalKey<EventsPlannerState>(),
-  ];
-  late List<Widget> views = [
-    EventsMonths(
-      key: keys[0],
-      controller: controller,
-      maxNextMonth: 120,
-      maxPreviousMonth: 120,
-      weekParam: WeekParam(startOfWeekDay: 1),
-    ),
-    EventsPlanner(
-      key: keys[1], 
-      controller: controller, 
-      daysShowed: 3,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,13 +40,13 @@ class _MainPageState extends State<MainPage> {
         actions: [
           IconButton(
             onPressed: () {
-              keys[currentViewIndex].currentState?.jumpToDate(DateTime.now());
+              
             },
             icon: const Icon(Icons.today),
           ),
           IconButton(
             onPressed: () => setState(() {
-              currentViewIndex = (currentViewIndex + 1) % views.length;
+              
             }),
             icon: const Icon(Icons.map),
           ),
@@ -81,18 +59,74 @@ class _MainPageState extends State<MainPage> {
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
         onPressed: () {
-          final event = Event(
-            startTime: DateTime.now(),
-            endTime: DateTime.now(),
-            title: "Event1",
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => NewEvent()),
           );
-
-          controller.updateCalendarData((calendarData) {
-            calendarData.addEvents([event]);
-          });
         },
       ),
-      body: views[currentViewIndex],
+      body: SfCalendar(
+        view: CalendarView.month,
+        firstDayOfWeek: 1,
+      ),
+    );
+  }
+}
+
+class NewEvent extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<NewEvent> createState() => _NewEventState();
+}
+
+class _NewEventState extends State<NewEvent> {
+  final GlobalKey<FormState> key = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          "New event",
+          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        iconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.onPrimary,
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: key,
+          child: Column(
+            children: [
+              TextFormField(
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter a name.";
+                  }
+                  return null;
+                },
+                decoration: const InputDecoration(labelText: "Event name"),
+              ),
+              SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16.0),
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text("Submit"),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
