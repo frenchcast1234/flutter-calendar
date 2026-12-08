@@ -28,10 +28,24 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   final CalendarController _controller = CalendarController();
-  
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  void initState() {
+    _controller.view = CalendarView.month;
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(
@@ -60,11 +74,63 @@ class _MainPageState extends State<MainPage> {
           color: Theme.of(context).colorScheme.onPrimary,
         ),
       ),
-      drawer: Drawer(width: MediaQuery.of(context).size.width * 0.9),
+      drawer: Drawer(
+        width: (MediaQuery.of(context).size.width * 0.9).clamp(200, 400),
+        child: Column(
+          children: [
+            SizedBox(height: 20),
+            SizedBox(
+              height: 40,
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: ElevatedButton(
+                  onPressed: () => setState(() {
+                    _controller.view = CalendarView.day;
+                    _scaffoldKey.currentState!.closeDrawer();
+                  }),
+                  child: const Text("Day"),
+                ),
+              ),
+            ),
+            SizedBox(height: 10),
+            SizedBox(
+              height: 40,
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: ElevatedButton(
+                  onPressed: () => setState(() {
+                    _controller.view = CalendarView.week;
+                    _scaffoldKey.currentState!.closeDrawer();
+                  }),
+                  child: const Text("Week"),
+                ),
+              ),
+            ),
+            SizedBox(height: 10),
+            SizedBox(
+              height: 40,
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: ElevatedButton(
+                  onPressed: () => setState(() {
+                    _controller.view = CalendarView.month;
+                    _scaffoldKey.currentState!.closeDrawer();
+                  }),
+                  child: const Text("Month"),
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
       body: SfCalendar(
         controller: _controller,
         view: CalendarView.month,
         firstDayOfWeek: 1,
+        monthViewSettings: MonthViewSettings(showAgenda: false),
       ),
     );
   }
