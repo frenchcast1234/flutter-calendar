@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 
+import 'new_event.dart';
+import 'event.dart';
+
 void main() {
   runApp(const MyApp());
 }
@@ -29,6 +32,7 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   final CalendarController _controller = CalendarController();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final Event events = Event();
 
   @override
   void initState() {
@@ -64,11 +68,14 @@ class _MainPageState extends State<MainPage> {
             onPressed: () => setState(() {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => NewEvent()),
+                MaterialPageRoute(
+                  builder: (context) => NewEvent(events: events),
+                ),
               );
             }),
             icon: const Icon(Icons.add),
           ),
+          SizedBox(width: 8),
         ],
         iconTheme: IconThemeData(
           color: Theme.of(context).colorScheme.onPrimary,
@@ -122,72 +129,19 @@ class _MainPageState extends State<MainPage> {
                   child: const Text("Month"),
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),
       body: SfCalendar(
         controller: _controller,
         view: CalendarView.month,
+        dataSource: events,
         firstDayOfWeek: 1,
-        monthViewSettings: MonthViewSettings(showAgenda: false),
-      ),
-    );
-  }
-}
-
-class NewEvent extends StatefulWidget {
-  const new({super.key});
-
-  @override
-  State<NewEvent> createState() => _NewEventState();
-}
-
-class _NewEventState extends State<NewEvent> {
-  final GlobalKey<FormState> key = GlobalKey<FormState>();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          "New event",
-          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: key,
-          child: Column(
-            children: [
-              TextFormField(
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Please enter a name.";
-                  }
-                  return null;
-                },
-                decoration: const InputDecoration(labelText: "Event name"),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: const Text("Submit"),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        showWeekNumber: false,
+        monthViewSettings: MonthViewSettings(
+          showAgenda: false,
+          appointmentDisplayMode: MonthAppointmentDisplayMode.appointment,
         ),
       ),
     );

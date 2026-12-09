@@ -37,6 +37,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   infinite_calendar_view: ^2.15.0
   syncfusion_flutter_calendar: ^35.2.15
+  omni_datetime_picker: ^2.3.3
 
 dev_dependencies:
   flutter_test:
