@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
-
 import 'event.dart';
 
 class NewEvent extends StatefulWidget {

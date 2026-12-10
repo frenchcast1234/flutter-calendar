@@ -1,11 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
-
+import 'package:provider/provider.dart';
 import 'new_event.dart';
 import 'event.dart';
 
+class ThemeNotifier extends ChangeNotifier {
+  ThemeMode _mode = .light;
+  ThemeMode get mode => _mode;
+  void toggle(bool dark) {
+    _mode = dark ? .dark : .light;
+    notifyListeners();
+  }
+}
+
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ThemeNotifier(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -13,10 +27,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final notifier = context.watch<ThemeNotifier>();
     return MaterialApp(
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.lightBlue)),
+      themeMode: notifier.mode,
+      theme: ThemeData(
+        brightness: Brightness.light,
+        colorScheme: .fromSeed(seedColor: Colors.lightBlue),
+      ),
+      darkTheme: ThemeData(
+        colorScheme: .fromSeed(
+          seedColor: Colors.indigo,
+          brightness: Brightness.dark,
+        ),
+      ),
       home: const MainPage(),
     );
   }
@@ -58,6 +83,10 @@ class _MainPageState extends State<MainPage> {
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
         actions: [
+          Switch(
+            value: context.read<ThemeNotifier>().mode == .dark,
+            onChanged: (value) => context.read<ThemeNotifier>().toggle(value),
+          ),
           IconButton(
             onPressed: () {
               _controller.displayDate = DateTime.now();

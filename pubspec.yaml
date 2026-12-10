@@ -38,6 +38,7 @@ dependencies:
   infinite_calendar_view: ^2.15.0
   syncfusion_flutter_calendar: ^35.2.15
   omni_datetime_picker: ^2.3.3
+  provider: ^6.1.5+1
 
 dev_dependencies:
   flutter_test:
