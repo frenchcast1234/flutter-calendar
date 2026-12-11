@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
+
 import 'event.dart';
+import 'storage.dart';
 
 class NewEvent extends StatefulWidget {
   final Event events;
@@ -104,6 +106,12 @@ class _NewEventState extends State<NewEvent> {
                           notes: _descController.text,
                         ),
                       );
+                      saveEvent({
+                        "title": _titleController.text,
+                        "description": _descController.text,
+                        "start": start.toString(),
+                        "end": end.toString(),
+                      });
                       Navigator.pop(context);
                     },
                     child: const Text("Submit"),

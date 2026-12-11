@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'new_event.dart';
 import 'event.dart';
-import 'on_open.dart';
+import 'storage.dart';
 
 class ThemeNotifier extends ChangeNotifier {
   ThemeMode _mode = getValue("theme") == "light" ? .light : .dark;
@@ -66,6 +66,16 @@ class _MainPageState extends State<MainPage> {
   @override
   void initState() {
     _controller.view = CalendarView.month;
+    for (var obj in getValue("events")) {
+      events.addEvent(
+        Appointment(
+          startTime: DateTime.parse(obj["start"]),
+          endTime: DateTime.parse(obj["end"]),
+          subject: obj["title"],
+          notes: obj["description"],
+        )
+      );
+    }
     super.initState();
   }
 

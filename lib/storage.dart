@@ -17,11 +17,17 @@ Future<void> start() async {
 }
 
 dynamic getValue(String key) {
-  return jsonDecode(prefs.getString("data") ?? "{}")[key];
+  return jsonDecode(prefs.getString("data")!)[key];
 }
 
 void setValue(String key, dynamic value) {
-  dynamic tmp = jsonDecode(prefs.getString("data") ?? "{}");
+  dynamic tmp = jsonDecode(prefs.getString("data")!);
   tmp[key] = value;
+  prefs.setString("data", jsonEncode(tmp));
+}
+
+void saveEvent(Map event) {
+  Map tmp = jsonDecode(prefs.getString("data")!);
+  (tmp["events"] as List).add(event);
   prefs.setString("data", jsonEncode(tmp));
 }
