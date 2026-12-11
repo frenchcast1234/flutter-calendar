@@ -1,19 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:provider/provider.dart';
+
 import 'new_event.dart';
 import 'event.dart';
+import 'on_open.dart';
 
 class ThemeNotifier extends ChangeNotifier {
-  ThemeMode _mode = .light;
+  ThemeMode _mode = getValue("theme") == "light" ? .light : .dark;
   ThemeMode get mode => _mode;
   void toggle(bool dark) {
     _mode = dark ? .dark : .light;
     notifyListeners();
+    setValue("theme", _mode == .light ? "light" : "dark");
   }
 }
 
-void main() {
+void main() async {
+  await start();
   runApp(
     ChangeNotifierProvider(
       create: (_) => ThemeNotifier(),
