@@ -37,3 +37,9 @@ int newEventId() {
   Map tmp = jsonDecode(prefs.getString("data")!);
   return tmp["events"].length;
 }
+
+void removeEvent(int id) {
+  Map tmp = jsonDecode(prefs.getString("data")!);
+  tmp["events"][id.toString()] = null;
+  prefs.setString("data", jsonEncode(tmp));
+}

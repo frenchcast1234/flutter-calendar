@@ -39,6 +39,18 @@ class _NewEventState extends State<NewEvent> {
         iconTheme: IconThemeData(
           color: Theme.of(context).colorScheme.onPrimary,
         ),
+        actions: widget.toChange == null
+            ? []
+            : [
+              IconButton(
+                onPressed: () {
+                  widget.events.deleteEvent(widget.toChange!.id as int);
+                  removeEvent(widget.toChange!.id as int);
+                  Navigator.pop(context);
+                }, 
+                icon: const Icon(Icons.delete_outline)
+              )
+            ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),

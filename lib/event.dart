@@ -2,11 +2,12 @@ import 'package:syncfusion_flutter_calendar/calendar.dart';
 
 class Event extends CalendarDataSource {
   Event() {
-    appointments = <Appointment>[];
+    appointments = <Appointment?>[];
   }
 
-  void addEvent(Appointment appointment) {
+  void addEvent(Appointment? appointment) {
     appointments!.add(appointment);
+    if (appointment == null) return;
     notifyListeners(CalendarDataSourceAction.add, <Appointment>[appointment]);
   }
 
@@ -14,5 +15,14 @@ class Event extends CalendarDataSource {
     if (index >= appointments!.length) return;
     appointments![index] = appointment;
     notifyListeners(CalendarDataSourceAction.reset, appointments!);
-  }     
+  }
+
+  void deleteEvent(int index) {
+    if (index >= appointments!.length) {
+      print("out $index ${appointments!.length}");
+      return;
+    }
+    notifyListeners(CalendarDataSourceAction.remove, <Appointment>[appointments![index]]);
+    appointments![index] = null;
+  }
 }
