@@ -2,12 +2,13 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-const Map<String, dynamic> data = {"theme": "light", "events": []};
+const Map<String, dynamic> data = {"theme": "light", "events": {}};
 late SharedPreferences prefs;
 
 Future<void> start() async {
   prefs = await SharedPreferences.getInstance();
   Map tmp = jsonDecode(prefs.getString("data") ?? "{}");
+  print(tmp);
   data.forEach((key, value) {
     if (!tmp.containsKey(key)) {
       tmp[key] = value;
@@ -26,8 +27,13 @@ void setValue(String key, dynamic value) {
   prefs.setString("data", jsonEncode(tmp));
 }
 
-void saveEvent(Map event) {
+void saveEvent(Map event, int? id) {
   Map tmp = jsonDecode(prefs.getString("data")!);
-  (tmp["events"] as List).add(event);
+  tmp["events"][(id ?? newEventId()).toString()] = event;
   prefs.setString("data", jsonEncode(tmp));
+}
+
+int newEventId() {
+  Map tmp = jsonDecode(prefs.getString("data")!);
+  return tmp["events"].length;
 }

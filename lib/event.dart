@@ -9,4 +9,10 @@ class Event extends CalendarDataSource {
     appointments!.add(appointment);
     notifyListeners(CalendarDataSourceAction.add, <Appointment>[appointment]);
   }
+
+  void changeEvent(int index, Appointment appointment) {
+    if (index >= appointments!.length) return;
+    appointments![index] = appointment;
+    notifyListeners(CalendarDataSourceAction.reset, appointments!);
+  }     
 }

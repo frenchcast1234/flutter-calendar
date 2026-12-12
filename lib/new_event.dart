@@ -7,7 +7,8 @@ import 'storage.dart';
 
 class NewEvent extends StatefulWidget {
   final Event events;
-  const NewEvent({super.key, required this.events});
+  final Appointment? toChange;
+  const NewEvent({super.key, required this.events, this.toChange});
 
   @override
   State<NewEvent> createState() => _NewEventState();
@@ -15,18 +16,19 @@ class NewEvent extends StatefulWidget {
 
 class _NewEventState extends State<NewEvent> {
   final GlobalKey<FormState> key = GlobalKey<FormState>();
-  DateTime? start = DateTime.now();
-  DateTime? end = DateTime.now().add(Duration(hours: 1));
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _descController = TextEditingController();
+  late DateTime? start = widget.toChange?.startTime ?? DateTime.now();
+  late DateTime? end = widget.toChange?.endTime ?? DateTime.now().add(Duration(hours: 1));
+  late final TextEditingController _titleController = TextEditingController(text: widget.toChange?.subject);
+  late final TextEditingController _descController = TextEditingController(text: widget.toChange?.notes,);
 
   String toStringDate(DateTime? date) {
     if (date == null) return "error";
-    return "${date.hour}:${date.minute} ${date.day}/${date.month}/${date.year}";
+    return "${date.hour}h${date.minute} ${date.day}/${date.month}/${date.year}";
   }
 
   @override
   Widget build(BuildContext context) {
+    print("$start $end ${_titleController.text} ${_descController.text} ${widget.toChange?.id}");
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -67,10 +69,11 @@ class _NewEventState extends State<NewEvent> {
                     start = await showOmniDateTimePicker(
                       context: context,
                       isShowSeconds: false,
-                      initialDate: DateTime.now(),
+                      initialDate: start,
                       is24HourMode: true,
                       title: const Text("Select a start date & time"),
                     );
+                    setState(() {});
                   },
                   child: Text("Start : ${toStringDate(start)}"),
                 ),
@@ -84,10 +87,11 @@ class _NewEventState extends State<NewEvent> {
                     end = await showOmniDateTimePicker(
                       context: context,
                       isShowSeconds: false,
-                      initialDate: DateTime.now(),
+                      initialDate: end,
                       is24HourMode: true,
                       title: const Text("Select an end date & time"),
                     );
+                    setState(() {});
                   },
                   child: Text("End : ${toStringDate(end)}"),
                 ),
@@ -98,20 +102,40 @@ class _NewEventState extends State<NewEvent> {
                   padding: const EdgeInsets.symmetric(vertical: 16.0),
                   child: ElevatedButton(
                     onPressed: () {
-                      widget.events.addEvent(
-                        Appointment(
-                          startTime: start!,
-                          endTime: end!,
-                          subject: _titleController.text,
-                          notes: _descController.text,
-                        ),
-                      );
-                      saveEvent({
-                        "title": _titleController.text,
-                        "description": _descController.text,
-                        "start": start.toString(),
-                        "end": end.toString(),
-                      });
+                      if (widget.toChange?.id == null) {
+                        widget.events.addEvent(
+                          Appointment(
+                            startTime: start!,
+                            endTime: end!,
+                            subject: _titleController.text,
+                            notes: _descController.text,
+                            id: newEventId(),
+                          ),
+                        );
+                        saveEvent({
+                          "title": _titleController.text,
+                          "description": _descController.text,
+                          "start": start.toString(),
+                          "end": end.toString(),
+                        }, null);
+                      } else {
+                        widget.events.changeEvent(
+                          widget.toChange!.id as int,
+                          Appointment(
+                            startTime: start!,
+                            endTime: end!,
+                            subject: _titleController.text,
+                            notes: _descController.text,
+                            id: widget.toChange!.id as int,
+                          ),
+                        );
+                        saveEvent({
+                          "title": _titleController.text,
+                          "description": _descController.text,
+                          "start": start.toString(),
+                          "end": end.toString(),
+                        }, widget.toChange!.id as int);
+                      }
                       Navigator.pop(context);
                     },
                     child: const Text("Submit"),

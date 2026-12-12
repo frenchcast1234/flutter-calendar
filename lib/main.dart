@@ -66,16 +66,17 @@ class _MainPageState extends State<MainPage> {
   @override
   void initState() {
     _controller.view = CalendarView.month;
-    for (var obj in getValue("events")) {
+    (getValue("events") as Map).forEach((key, value) {
       events.addEvent(
         Appointment(
-          startTime: DateTime.parse(obj["start"]),
-          endTime: DateTime.parse(obj["end"]),
-          subject: obj["title"],
-          notes: obj["description"],
-        )
+          startTime: DateTime.parse(value["start"]),
+          endTime: DateTime.parse(value["end"]),
+          subject: value["title"],
+          notes: value["description"],
+          id: int.parse(key)
+        ),
       );
-    }
+    });
     super.initState();
   }
 
@@ -186,6 +187,16 @@ class _MainPageState extends State<MainPage> {
           showAgenda: false,
           appointmentDisplayMode: MonthAppointmentDisplayMode.appointment,
         ),
+        onTap: (CalendarTapDetails details) {
+          if (details.targetElement != CalendarElement.appointment) return;
+          Appointment appointment = details.appointments![0];
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => NewEvent(events: events, toChange: appointment),
+            ),
+          );
+        },
       ),
     );
   }
