@@ -8,7 +8,6 @@ late SharedPreferences prefs;
 Future<void> start() async {
   prefs = await SharedPreferences.getInstance();
   Map tmp = jsonDecode(prefs.getString("data") ?? "{}");
-  print(tmp);
   data.forEach((key, value) {
     if (!tmp.containsKey(key)) {
       tmp[key] = value;

@@ -19,7 +19,8 @@ class _NewEventState extends State<NewEvent> {
   late DateTime? start = widget.toChange?.startTime ?? DateTime.now();
   late DateTime? end = widget.toChange?.endTime ?? DateTime.now().add(Duration(hours: 1));
   late final TextEditingController _titleController = TextEditingController(text: widget.toChange?.subject);
-  late final TextEditingController _descController = TextEditingController(text: widget.toChange?.notes,);
+  late final TextEditingController _descController = TextEditingController(text: widget.toChange?.notes);
+  late Color color = widget.toChange?.color ?? Colors.blue;
 
   String toStringDate(DateTime? date) {
     if (date == null) return "error";
@@ -28,7 +29,6 @@ class _NewEventState extends State<NewEvent> {
 
   @override
   Widget build(BuildContext context) {
-    print("$start $end ${_titleController.text} ${_descController.text} ${widget.toChange?.id}");
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -108,6 +108,52 @@ class _NewEventState extends State<NewEvent> {
                   child: Text("End : ${toStringDate(end)}"),
                 ),
               ),
+              SizedBox(height: 8),
+              DropdownMenu<Color>(
+                hintText: "Select a color",
+                width: double.infinity,
+                initialSelection: color,
+                dropdownMenuEntries: [
+                  DropdownMenuEntry<Color>(
+                    value: Colors.red,
+                    label: "Red",
+                    trailingIcon: const Icon(Icons.circle, color: Colors.red)
+                  ),
+                  DropdownMenuEntry<Color>(
+                    value: Colors.green,
+                    label: "Green",
+                    trailingIcon: const Icon(Icons.circle, color: Colors.green)
+                  ),
+                  DropdownMenuEntry<Color>(
+                    value: Colors.blue,
+                    label: "Blue",
+                    trailingIcon: const Icon(Icons.circle, color: Colors.blue)
+                  ),
+                  DropdownMenuEntry<Color>(
+                    value: Colors.orange,
+                    label: "Orange",
+                    trailingIcon: const Icon(Icons.circle, color: Colors.orange)
+                  ),
+                  DropdownMenuEntry<Color>(
+                    value: Colors.yellow,
+                    label: "Yellow",
+                    trailingIcon: const Icon(Icons.circle, color: Colors.yellow)
+                  ),
+                  DropdownMenuEntry<Color>(
+                    value: Colors.purple,
+                    label: "Purple",
+                    trailingIcon: const Icon(Icons.circle, color: Colors.purple)
+                  ),
+                  DropdownMenuEntry<Color>(
+                    value: Colors.pink,
+                    label: "Pink",
+                    trailingIcon: const Icon(Icons.circle, color: Colors.pink)
+                  ),
+                ],
+                onSelected: (value) => setState(() {
+                  color = value ?? Colors.blue;
+                }),
+              ),
               SizedBox(
                 width: double.infinity,
                 child: Padding(
@@ -121,6 +167,7 @@ class _NewEventState extends State<NewEvent> {
                             endTime: end!,
                             subject: _titleController.text,
                             notes: _descController.text,
+                            color: color,
                             id: newEventId(),
                           ),
                         );
@@ -129,6 +176,7 @@ class _NewEventState extends State<NewEvent> {
                           "description": _descController.text,
                           "start": start.toString(),
                           "end": end.toString(),
+                          "color": color.toARGB32(),
                         }, null);
                       } else {
                         widget.events.changeEvent(
@@ -138,6 +186,7 @@ class _NewEventState extends State<NewEvent> {
                             endTime: end!,
                             subject: _titleController.text,
                             notes: _descController.text,
+                            color: color,
                             id: widget.toChange!.id as int,
                           ),
                         );
@@ -146,6 +195,7 @@ class _NewEventState extends State<NewEvent> {
                           "description": _descController.text,
                           "start": start.toString(),
                           "end": end.toString(),
+                          "color": color.toARGB32(),
                         }, widget.toChange!.id as int);
                       }
                       Navigator.pop(context);

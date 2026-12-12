@@ -74,6 +74,7 @@ class _MainPageState extends State<MainPage> {
             endTime: DateTime.parse(value["end"]),
             subject: value["title"],
             notes: value["description"],
+            color: Color(value["color"]),
             id: int.parse(key)
           ),
         );
