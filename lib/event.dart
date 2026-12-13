@@ -19,10 +19,14 @@ class Event extends CalendarDataSource {
 
   void deleteEvent(int index) {
     if (index >= appointments!.length) {
-      print("out $index ${appointments!.length}");
       return;
     }
     notifyListeners(CalendarDataSourceAction.remove, <Appointment>[appointments![index]]);
     appointments![index] = null;
+  }
+
+  void deleteAllElements() {
+    notifyListeners(CalendarDataSourceAction.remove, appointments!);
+    appointments = [];
   }
 }

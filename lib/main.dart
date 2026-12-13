@@ -1,3 +1,4 @@
+import 'package:calendar/settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:provider/provider.dart';
@@ -31,11 +32,10 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final notifier = context.watch<ThemeNotifier>();
     return MaterialApp(
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
-      themeMode: notifier.mode,
+      themeMode: context.watch<ThemeNotifier>().mode,
       theme: ThemeData(
         brightness: Brightness.light,
         colorScheme: .fromSeed(seedColor: Colors.lightBlue),
@@ -103,10 +103,6 @@ class _MainPageState extends State<MainPage> {
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
         actions: [
-          Switch(
-            value: context.read<ThemeNotifier>().mode == .dark,
-            onChanged: (value) => context.read<ThemeNotifier>().toggle(value),
-          ),
           IconButton(
             onPressed: () {
               _controller.displayDate = DateTime.now();
@@ -133,54 +129,83 @@ class _MainPageState extends State<MainPage> {
       drawer: Drawer(
         width: (MediaQuery.of(context).size.width * 0.9).clamp(200, 400),
         child: Column(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            SizedBox(height: 20),
-            SizedBox(
-              height: 40,
-              width: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: ElevatedButton(
-                  onPressed: () => setState(() {
-                    _controller.view = CalendarView.day;
-                    _scaffoldKey.currentState!.closeDrawer();
-                  }),
-                  child: const Text("Day"),
+            Column(
+              children: [
+                SizedBox(height: 20),
+                SizedBox(
+                  height: 40,
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: ElevatedButton(
+                      onPressed: () => setState(() {
+                        _controller.view = CalendarView.day;
+                        _scaffoldKey.currentState!.closeDrawer();
+                      }),
+                      child: const Text("Day"),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            SizedBox(height: 10),
-            SizedBox(
-              height: 40,
-              width: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: ElevatedButton(
-                  onPressed: () => setState(() {
-                    _controller.view = CalendarView.week;
-                    _scaffoldKey.currentState!.closeDrawer();
-                  }),
-                  child: const Text("Week"),
+                SizedBox(height: 10),
+                SizedBox(
+                  height: 40,
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: ElevatedButton(
+                      onPressed: () => setState(() {
+                        _controller.view = CalendarView.week;
+                        _scaffoldKey.currentState!.closeDrawer();
+                      }),
+                      child: const Text("Week"),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            SizedBox(height: 10),
-            SizedBox(
-              height: 40,
-              width: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: ElevatedButton(
-                  onPressed: () => setState(() {
-                    _controller.view = CalendarView.month;
-                    _scaffoldKey.currentState!.closeDrawer();
-                  }),
-                  child: const Text("Month"),
+                SizedBox(height: 10),
+                SizedBox(
+                  height: 40,
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: ElevatedButton(
+                      onPressed: () => setState(() {
+                        _controller.view = CalendarView.month;
+                        _scaffoldKey.currentState!.closeDrawer();
+                      }),
+                      child: const Text("Month"),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
+            Column(
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  height: 40,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context, 
+                          MaterialPageRoute(
+                            builder: (builder) => SettingsPage(events: events),
+                          )
+                        );
+                      }, 
+                      child: const Text("Settings")
+                    ),
+                  ),
+                ),
+                SizedBox(height: 8)
+              ],
+            )
           ],
-        ),
+        )
       ),
       body: SfCalendar(
         controller: _controller,

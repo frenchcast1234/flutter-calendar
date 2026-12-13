@@ -42,3 +42,7 @@ void removeEvent(int id) {
   tmp["events"][id.toString()] = null;
   prefs.setString("data", jsonEncode(tmp));
 }
+
+void resetData() {
+  prefs.setString("data", jsonEncode(data));
+}
