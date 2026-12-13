@@ -33,13 +33,16 @@ void saveEvent(Map event, int? id) {
 }
 
 int newEventId() {
-  Map tmp = jsonDecode(prefs.getString("data")!);
-  return tmp["events"].length;
+  return DateTime.now().millisecondsSinceEpoch;
+}
+
+int idToIndex(int id) {
+  return getValue("events").keys.toList().indexOf(id.toString());
 }
 
 void removeEvent(int id) {
   Map tmp = jsonDecode(prefs.getString("data")!);
-  tmp["events"][id.toString()] = null;
+  (tmp["events"] as Map).remove(id.toString());
   prefs.setString("data", jsonEncode(tmp));
 }
 

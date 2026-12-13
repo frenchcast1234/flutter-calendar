@@ -78,8 +78,6 @@ class _MainPageState extends State<MainPage> {
             id: int.parse(key)
           ),
         );
-      } else {
-        events.addEvent(null);
       }
     });
     super.initState();

@@ -21,6 +21,7 @@ class _NewEventState extends State<NewEvent> {
   late final TextEditingController _titleController = TextEditingController(text: widget.toChange?.subject);
   late final TextEditingController _descController = TextEditingController(text: widget.toChange?.notes);
   late Color color = widget.toChange?.color ?? Colors.blue;
+  late final int id = widget.toChange?.id as int? ?? newEventId();
 
   String toStringDate(DateTime? date) {
     if (date == null) return "error";
@@ -44,7 +45,7 @@ class _NewEventState extends State<NewEvent> {
             : [
               IconButton(
                 onPressed: () {
-                  widget.events.deleteEvent(widget.toChange!.id as int);
+                  widget.events.deleteEvent(idToIndex(id));
                   removeEvent(widget.toChange!.id as int);
                   Navigator.pop(context);
                 }, 
@@ -168,7 +169,7 @@ class _NewEventState extends State<NewEvent> {
                             subject: _titleController.text,
                             notes: _descController.text,
                             color: color,
-                            id: newEventId(),
+                            id: id,
                           ),
                         );
                         saveEvent({
@@ -177,17 +178,17 @@ class _NewEventState extends State<NewEvent> {
                           "start": start.toString(),
                           "end": end.toString(),
                           "color": color.toARGB32(),
-                        }, null);
+                        }, id);
                       } else {
                         widget.events.changeEvent(
-                          widget.toChange!.id as int,
+                          idToIndex(id),
                           Appointment(
                             startTime: start!,
                             endTime: end!,
                             subject: _titleController.text,
                             notes: _descController.text,
                             color: color,
-                            id: widget.toChange!.id as int,
+                            id: id,
                           ),
                         );
                         saveEvent({

@@ -22,7 +22,7 @@ class Event extends CalendarDataSource {
       return;
     }
     notifyListeners(CalendarDataSourceAction.remove, <Appointment>[appointments![index]]);
-    appointments![index] = null;
+    appointments!.removeAt(index);
   }
 
   void deleteAllElements() {
