@@ -18,16 +18,12 @@ class NewEvent extends StatefulWidget {
 class _NewEventState extends State<NewEvent> {
   final GlobalKey<FormState> key = GlobalKey<FormState>();
   late DateTime? start = widget.toChange?.startTime ?? widget.newStartTime?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now();
-  late DateTime? end = widget.toChange?.endTime ?? start?.add(offset) ?? DateTime.now().add(Duration(hours: 1));
+  late DateTime? end = widget.toChange?.endTime ?? start?.add(offset) ?? DateTime.now().add(offset);
   late final TextEditingController _titleController = TextEditingController(text: widget.toChange?.subject);
   late final TextEditingController _descController = TextEditingController(text: widget.toChange?.notes);
   late Color color = widget.toChange?.color ?? Colors.blue;
   late final int id = widget.toChange?.id as int? ?? newEventId();
-  late Duration offset = Duration(
-    days: end!.day - start!.day,
-    hours: end!.hour - start!.hour,
-    minutes: end!.minute - start!.minute,
-  );
+  late Duration offset = Duration(hours: 1);
 
   String toStringDate(DateTime? date) {
     if (date == null) return "error";
