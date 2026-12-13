@@ -93,7 +93,6 @@ class _NewEventState extends State<NewEvent> {
                       is24HourMode: true,
                       title: const Text("Select a start date & time"),
                     );
-                    print(offset);
                     end = start!.add(offset);
                     setState(() {});
                   },
@@ -106,19 +105,29 @@ class _NewEventState extends State<NewEvent> {
                 height: 40,
                 child: ElevatedButton(
                   onPressed: () async {
-                    end = await showOmniDateTimePicker(
+                    DateTime? newEnd = await showOmniDateTimePicker(
                       context: context,
                       isShowSeconds: false,
                       initialDate: end,
                       is24HourMode: true,
                       title: const Text("Select an end date & time"),
                     );
-                    offset = Duration(
-                      days: end!.day - start!.day,
-                      hours: end!.hour - start!.hour,
-                      minutes: end!.minute - start!.minute,
-                    );
-                    setState(() {});
+                    setState(() {
+                      if (newEnd!.isBefore(start!)) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("New end is before start."),
+                          )
+                        );
+                        return;
+                      }
+                      end = newEnd;
+                      offset = Duration(
+                        days: end!.day - start!.day,
+                        hours: end!.hour - start!.hour,
+                        minutes: end!.minute - start!.minute,
+                      );
+                    });
                   },
                   child: Text("End : ${toStringDate(end)}"),
                 ),
