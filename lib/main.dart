@@ -112,7 +112,7 @@ class _MainPageState extends State<MainPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => NewEvent(events: events),
+                  builder: (context) => NewEvent(events: events, newStartTime: _controller.selectedDate),
                 ),
               );
             }),

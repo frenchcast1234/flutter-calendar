@@ -8,7 +8,8 @@ import 'storage.dart';
 class NewEvent extends StatefulWidget {
   final Event events;
   final Appointment? toChange;
-  const NewEvent({super.key, required this.events, this.toChange});
+  final DateTime? newStartTime;
+  const NewEvent({super.key, required this.events, this.newStartTime, this.toChange});
 
   @override
   State<NewEvent> createState() => _NewEventState();
@@ -16,12 +17,17 @@ class NewEvent extends StatefulWidget {
 
 class _NewEventState extends State<NewEvent> {
   final GlobalKey<FormState> key = GlobalKey<FormState>();
-  late DateTime? start = widget.toChange?.startTime ?? DateTime.now();
-  late DateTime? end = widget.toChange?.endTime ?? DateTime.now().add(Duration(hours: 1));
+  late DateTime? start = widget.toChange?.startTime ?? widget.newStartTime?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now();
+  late DateTime? end = widget.toChange?.endTime ?? start?.add(offset) ?? DateTime.now().add(Duration(hours: 1));
   late final TextEditingController _titleController = TextEditingController(text: widget.toChange?.subject);
   late final TextEditingController _descController = TextEditingController(text: widget.toChange?.notes);
   late Color color = widget.toChange?.color ?? Colors.blue;
   late final int id = widget.toChange?.id as int? ?? newEventId();
+  late Duration offset = Duration(
+    days: end!.day - start!.day,
+    hours: end!.hour - start!.hour,
+    minutes: end!.minute - start!.minute,
+  );
 
   String toStringDate(DateTime? date) {
     if (date == null) return "error";
@@ -30,6 +36,11 @@ class _NewEventState extends State<NewEvent> {
 
   @override
   Widget build(BuildContext context) {
+    offset = Duration(
+      days: end!.day - start!.day,
+      hours: end!.hour - start!.hour,
+      minutes: end!.minute - start!.minute,
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -86,6 +97,8 @@ class _NewEventState extends State<NewEvent> {
                       is24HourMode: true,
                       title: const Text("Select a start date & time"),
                     );
+                    print(offset);
+                    end = start!.add(offset);
                     setState(() {});
                   },
                   child: Text("Start : ${toStringDate(start)}"),
@@ -103,6 +116,11 @@ class _NewEventState extends State<NewEvent> {
                       initialDate: end,
                       is24HourMode: true,
                       title: const Text("Select an end date & time"),
+                    );
+                    offset = Duration(
+                      days: end!.day - start!.day,
+                      hours: end!.hour - start!.hour,
+                      minutes: end!.minute - start!.minute,
                     );
                     setState(() {});
                   },
