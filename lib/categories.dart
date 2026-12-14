@@ -118,20 +118,14 @@ class _CategoriesPageState extends State<CategoriesPage> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView.builder(
-                itemCount: categories.length,
-                itemBuilder: (context, index) {
-                  return ListTile(
-                    title: Text(categories.values.toList()[index]["title"]),
-                    leading: Icon(Icons.circle, color: Color(categories.values.toList()[index]["color"])),
-                  );
-                }
-              ),
-            ),
-          ],
+        child: ListView.builder(
+          itemCount: categories.length,
+          itemBuilder: (context, index) {
+            return ListTile(
+              title: Text(categories.values.toList()[index]["title"]),
+              leading: Icon(Icons.circle, color: Color(categories.values.toList()[index]["color"])),
+            );
+          }
         ),
       ),
     );
