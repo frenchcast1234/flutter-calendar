@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-const Map<String, dynamic> data = {"theme": "light", "events": {}};
+const Map<String, dynamic> data = {"theme": "light", "events": {}, "categories": {}};
 late SharedPreferences prefs;
 
 Future<void> start() async {
@@ -26,26 +26,30 @@ void setValue(String key, dynamic value) {
   prefs.setString("data", jsonEncode(tmp));
 }
 
-void saveEvent(Map event, int? id) {
+void save(String key, Map event, int? id) {
   Map tmp = jsonDecode(prefs.getString("data")!);
-  tmp["events"][(id ?? newEventId()).toString()] = event;
+  tmp[key][(id ?? newId()).toString()] = event;
   prefs.setString("data", jsonEncode(tmp));
 }
 
-int newEventId() {
+int newId() {
   return DateTime.now().millisecondsSinceEpoch;
 }
 
-int idToIndex(int id) {
-  return getValue("events").keys.toList().indexOf(id.toString());
+int idToIndex(String key, int id) {
+  return getValue(key).keys.toList().indexOf(id.toString());
 }
 
-void removeEvent(int id) {
+void remove(String key, int id) {
   Map tmp = jsonDecode(prefs.getString("data")!);
-  (tmp["events"] as Map).remove(id.toString());
+  (tmp[key] as Map).remove(id.toString());
   prefs.setString("data", jsonEncode(tmp));
 }
 
 void resetData() {
   prefs.setString("data", jsonEncode(data));
+}
+
+Map getCategories() {
+  return getValue("categories") as Map? ?? {};
 }

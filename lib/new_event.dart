@@ -22,7 +22,7 @@ class _NewEventState extends State<NewEvent> {
   late final TextEditingController _titleController = TextEditingController(text: widget.toChange?.subject);
   late final TextEditingController _descController = TextEditingController(text: widget.toChange?.notes);
   late Color color = widget.toChange?.color ?? Colors.blue;
-  late final int id = widget.toChange?.id as int? ?? newEventId();
+  late final int id = widget.toChange?.id as int? ?? newId();
   late Duration offset = Duration(hours: 1);
 
   String toStringDate(DateTime? date) {
@@ -52,8 +52,8 @@ class _NewEventState extends State<NewEvent> {
             : [
               IconButton(
                 onPressed: () {
-                  widget.events.deleteEvent(idToIndex(id));
-                  removeEvent(widget.toChange!.id as int);
+                  widget.events.deleteEvent(idToIndex("events", id));
+                  remove("events", widget.toChange!.id as int);
                   Navigator.pop(context);
                 }, 
                 icon: const Icon(Icons.delete_outline)
@@ -195,7 +195,7 @@ class _NewEventState extends State<NewEvent> {
                             id: id,
                           ),
                         );
-                        saveEvent({
+                        save("events", {
                           "title": _titleController.text,
                           "description": _descController.text,
                           "start": start.toString(),
@@ -204,7 +204,7 @@ class _NewEventState extends State<NewEvent> {
                         }, id);
                       } else {
                         widget.events.changeEvent(
-                          idToIndex(id),
+                          idToIndex("events", id),
                           Appointment(
                             startTime: start!,
                             endTime: end!,
@@ -214,7 +214,7 @@ class _NewEventState extends State<NewEvent> {
                             id: id,
                           ),
                         );
-                        saveEvent({
+                        save("events", {
                           "title": _titleController.text,
                           "description": _descController.text,
                           "start": start.toString(),

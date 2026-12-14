@@ -1,3 +1,4 @@
+import 'package:calendar/categories.dart';
 import 'package:calendar/settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
@@ -181,6 +182,25 @@ class _MainPageState extends State<MainPage> {
             ),
             Column(
               children: [
+                SizedBox(
+                  height: 40,
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (builder) => CategoriesPage(),
+                          )
+                        );
+                      }, 
+                      child: const Text("Categories")
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   height: 40,

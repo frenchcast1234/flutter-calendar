@@ -1,0 +1,139 @@
+import 'package:material_ui/material_ui.dart';
+import 'storage.dart';
+
+class CategoriesPage extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<CategoriesPage> createState() => _CategoriesPageState();
+}
+
+class _CategoriesPageState extends State<CategoriesPage> {
+  @override
+  Widget build(BuildContext context) {
+    Map categories = getCategories();
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          "Categories",
+          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        iconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.onPrimary,
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () async {
+              Color color = Colors.blue;
+              TextEditingController controller = TextEditingController();
+              await showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text("New category"),
+                  content: Column(
+                    children: [
+                      TextField(
+                        controller: controller,
+                        decoration: const InputDecoration(label: Text("Category name")),
+                      ),
+                      SizedBox(height: 16),
+                      DropdownMenu<Color>(
+                        hintText: "Select a color",
+                        width: double.infinity,
+                        initialSelection: color,
+                        dropdownMenuEntries: [
+                          DropdownMenuEntry<Color>(
+                            value: Colors.red,
+                            label: "Red",
+                            trailingIcon: const Icon(Icons.circle, color: Colors.red)
+                          ),
+                          DropdownMenuEntry<Color>(
+                            value: Colors.green,
+                            label: "Green",
+                            trailingIcon: const Icon(Icons.circle, color: Colors.green)
+                          ),
+                          DropdownMenuEntry<Color>(
+                            value: Colors.blue,
+                            label: "Blue",
+                            trailingIcon: const Icon(Icons.circle, color: Colors.blue)
+                          ),
+                          DropdownMenuEntry<Color>(
+                            value: Colors.orange,
+                            label: "Orange",
+                            trailingIcon: const Icon(Icons.circle, color: Colors.orange)
+                          ),
+                          DropdownMenuEntry<Color>(
+                            value: Colors.yellow,
+                            label: "Yellow",
+                            trailingIcon: const Icon(Icons.circle, color: Colors.yellow)
+                          ),
+                          DropdownMenuEntry<Color>(
+                            value: Colors.purple,
+                            label: "Purple",
+                            trailingIcon: const Icon(Icons.circle, color: Colors.purple)
+                          ),
+                          DropdownMenuEntry<Color>(
+                            value: Colors.pink,
+                            label: "Pink",
+                            trailingIcon: const Icon(Icons.circle, color: Colors.pink)
+                          ),
+                        ],
+                        onSelected: (value) => color = value ?? Colors.blue,
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text("Cancel"),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        if (controller.text.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Categories must have a name.")
+                            )
+                          );
+                          return;
+                        }
+                        save("categories", {
+                          "color": color.toARGB32(),
+                          "title": controller.text,
+                        }, newId());
+                      }, 
+                      child: const Text("OK")
+                    ),
+                  ],
+                )
+              );
+              setState(() {});
+            },
+          ),
+          SizedBox(width: 8),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                itemCount: categories.length,
+                itemBuilder: (context, index) {
+                  return ListTile(
+                    title: Text(categories.values.toList()[index]["title"]),
+                    leading: Icon(Icons.circle, color: Color(categories.values.toList()[index]["color"])),
+                  );
+                }
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
