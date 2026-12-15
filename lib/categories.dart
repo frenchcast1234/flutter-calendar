@@ -9,9 +9,13 @@ class CategoriesPage extends StatefulWidget {
 }
 
 class _CategoriesPageState extends State<CategoriesPage> {
+  late Map categories;
+  late List dismissibleKeys;
+  
   @override
   Widget build(BuildContext context) {
-    Map categories = getCategories();
+    categories = getCategories();
+    dismissibleKeys = List.generate(categories.length, (int index) => index);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -116,17 +120,21 @@ class _CategoriesPageState extends State<CategoriesPage> {
           SizedBox(width: 8),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: ListView.builder(
-          itemCount: categories.length,
-          itemBuilder: (context, index) {
-            return ListTile(
+      body: ListView.builder(
+        itemCount: categories.length,
+        itemBuilder: (context, index) {
+          return Dismissible(
+            key: ValueKey(dismissibleKeys[index]),
+            background: Container(color: Theme.of(context).colorScheme.errorContainer),
+            onDismissed: (DismissDirection direction) => setState(() {
+              remove("categories", int.parse(categories.keys.toList()[index]));
+            }),
+            child: ListTile(
               title: Text(categories.values.toList()[index]["title"]),
               leading: Icon(Icons.circle, color: Color(categories.values.toList()[index]["color"])),
-            );
-          }
-        ),
+            ),
+          );
+        }
       ),
     );
   }
