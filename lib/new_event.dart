@@ -231,7 +231,7 @@ class _NewEventState extends State<NewEvent> {
                             notes: _descController.text,
                             color: color,
                             id: id,
-                            resourceIds: [categoryId as Object]
+                            resourceIds: categoryId == null ? null : [categoryId as Object]
                           ),
                         );
                         save("events", {
