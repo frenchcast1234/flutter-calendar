@@ -68,19 +68,17 @@ class _MainPageState extends State<MainPage> {
   void initState() {
     _controller.view = CalendarView.month;
     (getValue("events") as Map).forEach((key, value) {
-      if (value != null) {
-        events.addEvent(
-          Appointment(
-            startTime: DateTime.parse(value["start"]),
-            endTime: DateTime.parse(value["end"]),
-            subject: value["title"],
-            notes: value["description"],
-            color: value["category"] == null ? Color(value["color"]) : Color(getCategories()[value["category"]]["color"]),
-            id: int.parse(key),
-            resourceIds: [value["category"]]
-          ),
-        );
-      }
+      events.addEvent(
+        Appointment(
+          startTime: DateTime.parse(value["start"]),
+          endTime: DateTime.parse(value["end"]),
+          subject: value["title"],
+          notes: value["description"],
+          color: Color(value["color"] ?? getCategories()[value["category"].toString()]["color"]),
+          id: int.parse(key),
+          resourceIds: value["category"] != null ? [value["category"]] : null
+        ),
+      );
     });
     super.initState();
   }

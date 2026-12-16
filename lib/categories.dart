@@ -138,7 +138,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                     "end": events[key]["end"],
                     "color": events[key]["color"],
                     "category": null,
-                  }, int.parse(id));
+                  }, int.parse(key));
                 }
               }
               remove("categories", int.parse(id));
