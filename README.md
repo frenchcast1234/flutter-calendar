@@ -1,17 +1,43 @@
-# calendar
+# Calendar
 
-A new Flutter project.
+A separated calender from your system calendar.
 
-## Getting Started
+## Features
+* Month, week and day view
+* Create, edit and delete events
+* Create, edit and delete categories
+* Month, week and day view
+* Reset everything
+* Light and dark theme
+* Set a color to events and categories
 
-This project is a starting point for a Flutter application.
+## How to run and build
 
-A few resources to get you started if this is your first Flutter project:
+**Run on Linux**
+```bash
+flutter run -d linux
+```
+**Build for Linux**
+```bash
+flutter build linux
+```
+**Build for web**
+```bash
+flutter build web
+```
+> [!WARNING]
+> You must use a local server to use the web build.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Screenshots
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Month view |
+| ---------- |
+| ![Month view](screenshots/month_view.png) |
+
+| New event |
+| ---------- |
+| ![Month view](screenshots/new_event.png) |
+
+| New category |
+| ---------- |
+| ![Month view](screenshots/new_category.png) |
