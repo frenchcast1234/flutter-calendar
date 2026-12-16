@@ -75,8 +75,9 @@ class _MainPageState extends State<MainPage> {
             endTime: DateTime.parse(value["end"]),
             subject: value["title"],
             notes: value["description"],
-            color: Color(value["color"]),
-            id: int.parse(key)
+            color: value["category"] == null ? Color(value["color"]) : Color(getCategories()[value["category"]]["color"]),
+            id: int.parse(key),
+            resourceIds: [value["category"]]
           ),
         );
       }

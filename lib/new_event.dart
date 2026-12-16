@@ -16,14 +16,29 @@ class NewEvent extends StatefulWidget {
 }
 
 class _NewEventState extends State<NewEvent> {
-  final GlobalKey<FormState> key = GlobalKey<FormState>();
-  late DateTime? start = widget.toChange?.startTime ?? widget.newStartTime?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now();
-  late DateTime? end = widget.toChange?.endTime ?? start?.add(offset) ?? DateTime.now().add(offset);
-  late final TextEditingController _titleController = TextEditingController(text: widget.toChange?.subject);
-  late final TextEditingController _descController = TextEditingController(text: widget.toChange?.notes);
-  late Color color = widget.toChange?.color ?? Colors.blue;
-  late final int id = widget.toChange?.id as int? ?? newId();
-  late Duration offset = Duration(hours: 1);
+  late GlobalKey<FormState> key;
+  late DateTime? start;
+  late DateTime? end;
+  late TextEditingController _titleController;
+  late TextEditingController _descController;
+  late Color color;
+  late int id;
+  late Duration offset;
+  late String? categoryId;
+
+  @override
+  void initState() {
+    offset = Duration(hours: 1);
+    key = GlobalKey<FormState>();
+    start = widget.toChange?.startTime ?? widget.newStartTime?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now();
+    end = widget.toChange?.endTime ?? start?.add(offset) ?? DateTime.now().add(offset);
+    _titleController = TextEditingController(text: widget.toChange?.subject);
+    _descController = TextEditingController(text: widget.toChange?.notes);
+    color = Color((widget.toChange?.color ?? Colors.blue).toARGB32());
+    id = widget.toChange?.id as int? ?? newId();
+    categoryId = widget.toChange?.resourceIds?[0] as String?;
+    super.initState();
+  }
 
   String toStringDate(DateTime? date) {
     if (date == null) return "error";
@@ -139,43 +154,66 @@ class _NewEventState extends State<NewEvent> {
                 initialSelection: color,
                 dropdownMenuEntries: [
                   DropdownMenuEntry<Color>(
-                    value: Colors.red,
+                    value: Color((Colors.red).toARGB32()),
                     label: "Red",
-                    trailingIcon: const Icon(Icons.circle, color: Colors.red)
+                    leadingIcon: const Icon(Icons.circle, color: Colors.red)
                   ),
                   DropdownMenuEntry<Color>(
-                    value: Colors.green,
+                    value: Color((Colors.green).toARGB32()),
                     label: "Green",
-                    trailingIcon: const Icon(Icons.circle, color: Colors.green)
+                    leadingIcon: const Icon(Icons.circle, color: Colors.green)
                   ),
                   DropdownMenuEntry<Color>(
-                    value: Colors.blue,
+                    value: Color((Colors.blue).toARGB32()),
                     label: "Blue",
-                    trailingIcon: const Icon(Icons.circle, color: Colors.blue)
+                    leadingIcon: const Icon(Icons.circle, color: Colors.blue)
                   ),
                   DropdownMenuEntry<Color>(
-                    value: Colors.orange,
+                    value: Color((Colors.orange).toARGB32()),
                     label: "Orange",
-                    trailingIcon: const Icon(Icons.circle, color: Colors.orange)
+                    leadingIcon: const Icon(Icons.circle, color: Colors.orange)
                   ),
                   DropdownMenuEntry<Color>(
-                    value: Colors.yellow,
+                    value: Color((Colors.yellow).toARGB32()),
                     label: "Yellow",
-                    trailingIcon: const Icon(Icons.circle, color: Colors.yellow)
+                    leadingIcon: const Icon(Icons.circle, color: Colors.yellow)
                   ),
                   DropdownMenuEntry<Color>(
-                    value: Colors.purple,
+                    value: Color((Colors.purple).toARGB32()),
                     label: "Purple",
-                    trailingIcon: const Icon(Icons.circle, color: Colors.purple)
+                    leadingIcon: const Icon(Icons.circle, color: Colors.purple)
                   ),
                   DropdownMenuEntry<Color>(
-                    value: Colors.pink,
+                    value: Color((Colors.pink).toARGB32()),
                     label: "Pink",
-                    trailingIcon: const Icon(Icons.circle, color: Colors.pink)
+                    leadingIcon: const Icon(Icons.circle, color: Colors.pink)
                   ),
                 ],
                 onSelected: (value) => setState(() {
-                  color = value ?? Colors.blue;
+                  color = Color((value ?? Colors.blue).toARGB32());
+                }),
+              ),
+              DropdownMenu<String?>(
+                hintText: "Select a category",
+                width: double.infinity,
+                initialSelection: categoryId,
+                dropdownMenuEntries: [
+                  DropdownMenuEntry(
+                    value: null, 
+                    label: "No category"
+                  ),
+                  for (String key in getCategories().keys) ...[
+                    DropdownMenuEntry(
+                      value: key, 
+                      label: getCategories()[key]["title"],
+                      leadingIcon: Icon(Icons.circle, color: Color(getCategories()[key]["color"]))
+                    )
+                  ]
+                ],
+                onSelected: (value) => setState(() {
+                  if (value == null) return;
+                  categoryId = value;
+                  color = Color(getCategories()[value]["color"]);
                 }),
               ),
               SizedBox(
@@ -193,6 +231,7 @@ class _NewEventState extends State<NewEvent> {
                             notes: _descController.text,
                             color: color,
                             id: id,
+                            resourceIds: [categoryId as Object]
                           ),
                         );
                         save("events", {
@@ -201,6 +240,7 @@ class _NewEventState extends State<NewEvent> {
                           "start": start.toString(),
                           "end": end.toString(),
                           "color": color.toARGB32(),
+                          "category": categoryId,
                         }, id);
                       } else {
                         widget.events.changeEvent(
@@ -212,6 +252,7 @@ class _NewEventState extends State<NewEvent> {
                             notes: _descController.text,
                             color: color,
                             id: id,
+                            resourceIds: [categoryId as Object]
                           ),
                         );
                         save("events", {
@@ -220,6 +261,7 @@ class _NewEventState extends State<NewEvent> {
                           "start": start.toString(),
                           "end": end.toString(),
                           "color": color.toARGB32(),
+                          "category": categoryId,
                         }, widget.toChange!.id as int);
                       }
                       Navigator.pop(context);
