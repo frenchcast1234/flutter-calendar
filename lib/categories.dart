@@ -127,7 +127,21 @@ class _CategoriesPageState extends State<CategoriesPage> {
             key: ValueKey(dismissibleKeys[index]),
             background: Container(color: Theme.of(context).colorScheme.errorContainer),
             onDismissed: (DismissDirection direction) => setState(() {
-              remove("categories", int.parse(categories.keys.toList()[index]));
+              String id = categories.keys.toList()[index];
+              Map events = getValue("events");
+              for (var key in events.keys.toList()) {
+                if (events[key]["category"] == id) {
+                  save("events", {
+                    "title": events[key]["title"],
+                    "description": events[key]["description"],
+                    "start": events[key]["start"],
+                    "end": events[key]["end"],
+                    "color": events[key]["color"],
+                    "category": null,
+                  }, int.parse(id));
+                }
+              }
+              remove("categories", int.parse(id));
             }),
             child: ListTile(
               title: Text(categories.values.toList()[index]["title"]),
