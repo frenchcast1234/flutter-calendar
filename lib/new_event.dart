@@ -193,6 +193,7 @@ class _NewEventState extends State<NewEvent> {
                   color = Color((value ?? Colors.blue).toARGB32());
                 }),
               ),
+              SizedBox(height: 8),
               DropdownMenu<String?>(
                 hintText: "Select a category",
                 width: double.infinity,
