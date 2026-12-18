@@ -29,6 +29,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
+            tooltip: "New category",
             onPressed: () async {
               Color color = Colors.blue;
               TextEditingController controller = TextEditingController();

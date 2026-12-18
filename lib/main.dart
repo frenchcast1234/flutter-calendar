@@ -119,6 +119,7 @@ class _MainPageState extends State<MainPage> {
               _controller.displayDate = DateTime.now();
             },
             icon: const Icon(Icons.today),
+            tooltip: "Today",
           ),
           IconButton(
             onPressed: () => setState(() {
@@ -130,6 +131,7 @@ class _MainPageState extends State<MainPage> {
               );
             }),
             icon: const Icon(Icons.add),
+            tooltip: "New event",
           ),
           SizedBox(width: 8),
         ],

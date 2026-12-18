@@ -76,7 +76,8 @@ class _NewEventState extends State<NewEvent> {
                   remove("events", widget.toChange!.id as int);
                   Navigator.pop(context);
                 }, 
-                icon: const Icon(Icons.delete_outline)
+                icon: const Icon(Icons.delete_outline),
+                tooltip: "Delete this event",
               ),
               SizedBox(width: 8),
             ],
