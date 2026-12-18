@@ -145,7 +145,9 @@ class _MainPageState extends State<MainPage> {
           children: [
             Column(
               children: [
-                SizedBox(height: 20),
+                SizedBox(height: 8),
+                const Text("Change calendar view", style: TextStyle(fontSize: 20, fontWeight: .bold)),
+                SizedBox(height: 8),
                 SizedBox(
                   height: 40,
                   width: double.infinity,
@@ -160,7 +162,7 @@ class _MainPageState extends State<MainPage> {
                     ),
                   ),
                 ),
-                SizedBox(height: 10),
+                SizedBox(height: 8),
                 SizedBox(
                   height: 40,
                   width: double.infinity,
@@ -175,7 +177,7 @@ class _MainPageState extends State<MainPage> {
                     ),
                   ),
                 ),
-                SizedBox(height: 10),
+                SizedBox(height: 8),
                 SizedBox(
                   height: 40,
                   width: double.infinity,
@@ -190,10 +192,14 @@ class _MainPageState extends State<MainPage> {
                     ),
                   ),
                 ),
+                SizedBox(height: 8),
+                Divider(),
               ],
             ),
             Column(
               children: [
+                Divider(),
+                SizedBox(height: 8),
                 SizedBox(
                   height: 40,
                   width: double.infinity,
@@ -212,7 +218,7 @@ class _MainPageState extends State<MainPage> {
                     ),
                   ),
                 ),
-                SizedBox(height: 16),
+                SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
                   height: 40,
