@@ -77,7 +77,8 @@ class _NewEventState extends State<NewEvent> {
                   Navigator.pop(context);
                 }, 
                 icon: const Icon(Icons.delete_outline)
-              )
+              ),
+              SizedBox(width: 8),
             ],
       ),
       body: Padding(

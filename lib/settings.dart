@@ -30,6 +30,7 @@ class _SettingsPageState extends State<SettingsPage> {
             value: context.read<ThemeNotifier>().mode == .dark,
             onChanged: (value) => context.read<ThemeNotifier>().toggle(value),
           ),
+          SizedBox(width: 8),
         ],
       ),
       body: Column(
