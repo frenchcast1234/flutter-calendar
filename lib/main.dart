@@ -33,19 +33,31 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ColorScheme lightColorScheme = .fromSeed(seedColor: Colors.lightBlue);
+    ColorScheme darkColorScheme = .fromSeed(seedColor: Colors.indigo, brightness: Brightness.dark);
+    
     return MaterialApp(
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       themeMode: context.watch<ThemeNotifier>().mode,
       theme: ThemeData(
         brightness: Brightness.light,
-        colorScheme: .fromSeed(seedColor: Colors.lightBlue),
+        colorScheme: lightColorScheme,
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: lightColorScheme.primary,
+            foregroundColor: lightColorScheme.onPrimary,
+          )
+        )
       ),
       darkTheme: ThemeData(
-        colorScheme: .fromSeed(
-          seedColor: Colors.indigo,
-          brightness: Brightness.dark,
-        ),
+        colorScheme: darkColorScheme,
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: darkColorScheme.primary,
+            foregroundColor: darkColorScheme.onPrimary,
+          )
+        )
       ),
       home: const MainPage(),
     );
