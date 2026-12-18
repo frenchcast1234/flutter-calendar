@@ -17,41 +17,46 @@ class NewEvent extends StatefulWidget {
 
 class _NewEventState extends State<NewEvent> {
   late GlobalKey<FormState> key;
-  late DateTime? start;
-  late DateTime? end;
+  late DateTime start;
+  late DateTime end;
   late TextEditingController _titleController;
   late TextEditingController _descController;
   late Color color;
   late int id;
   late Duration offset;
   late String? categoryId;
+  late bool allDay;
 
   @override
   void initState() {
-    offset = Duration(hours: 1);
     key = GlobalKey<FormState>();
     start = widget.toChange?.startTime ?? widget.newStartTime?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now();
-    end = widget.toChange?.endTime ?? start?.add(offset) ?? DateTime.now().add(offset);
+    end = widget.toChange?.endTime ?? start.add(Duration(hours: 1));
     _titleController = TextEditingController(text: widget.toChange?.subject);
     _descController = TextEditingController(text: widget.toChange?.notes);
     color = Color((widget.toChange?.color ?? Colors.blue).toARGB32());
     id = widget.toChange?.id as int? ?? newId();
     categoryId = widget.toChange?.resourceIds?[0] as String?;
+    allDay = widget.toChange?.isAllDay ?? false;
+    offset = Duration(
+      days: end.day  - start.day,
+      hours: end.hour - start.hour,
+      minutes: end.minute - start.minute,
+    );
     super.initState();
   }
 
   String toStringDate(DateTime? date) {
     if (date == null) return "error";
-    return "${date.hour}h${date.minute} ${date.day}/${date.month}/${date.year}";
+    if (allDay) {
+      return "${date.day}/${date.month}/${date.year}";
+    } else {
+      return "${date.hour}h${date.minute} ${date.day}/${date.month}/${date.year}";
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    offset = Duration(
-      days: end!.day - start!.day,
-      hours: end!.hour - start!.hour,
-      minutes: end!.minute - start!.minute,
-    );
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -96,19 +101,34 @@ class _NewEventState extends State<NewEvent> {
                 decoration: const InputDecoration(labelText: "Description"),
               ),
               SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  const Text("Is all day ?"),
+                  Switch(
+                    value: allDay, 
+                    onChanged: (value) => setState(() => allDay = value),
+                  )
+                ],
+              ),
+              SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 height: 40,
                 child: ElevatedButton(
                   onPressed: () async {
-                    start = await showOmniDateTimePicker(
+                    DateTime? newStart = await showOmniDateTimePicker(
                       context: context,
                       isShowSeconds: false,
                       initialDate: start,
                       is24HourMode: true,
                       title: const Text("Select a start date & time"),
+                      type: allDay ? .date : .dateAndTime,
                     );
-                    end = start!.add(offset);
+                    if (newStart == null) return;
+                    start = newStart;
+                    end = start.add(offset);
                     setState(() {});
                   },
                   child: Text("Start : ${toStringDate(start)}"),
@@ -126,9 +146,11 @@ class _NewEventState extends State<NewEvent> {
                       initialDate: end,
                       is24HourMode: true,
                       title: const Text("Select an end date & time"),
+                      type: allDay ? .date : .dateAndTime,
                     );
+                    if (newEnd == null) return;
                     setState(() {
-                      if (newEnd!.isBefore(start!)) {
+                      if (newEnd.isBefore(start)) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text("New end is before start."),
@@ -138,16 +160,16 @@ class _NewEventState extends State<NewEvent> {
                       }
                       end = newEnd;
                       offset = Duration(
-                        days: end!.day - start!.day,
-                        hours: end!.hour - start!.hour,
-                        minutes: end!.minute - start!.minute,
+                        days: end.day - start.day,
+                        hours: end.hour - start.hour,
+                        minutes: end.minute - start.minute,
                       );
                     });
                   },
                   child: Text("End : ${toStringDate(end)}"),
                 ),
               ),
-              SizedBox(height: 8),
+              SizedBox(height: 16),
               DropdownMenu<Color>(
                 hintText: "Select a color",
                 width: double.infinity,
@@ -226,13 +248,14 @@ class _NewEventState extends State<NewEvent> {
                       if (widget.toChange?.id == null) {
                         widget.events.addEvent(
                           Appointment(
-                            startTime: start!,
-                            endTime: end!,
+                            startTime: start,
+                            endTime: end,
                             subject: _titleController.text,
                             notes: _descController.text,
                             color: color,
                             id: id,
-                            resourceIds: categoryId == null ? null : [categoryId as Object]
+                            resourceIds: categoryId == null ? null : [categoryId as Object],
+                            isAllDay: allDay,
                           ),
                         );
                         save("events", {
@@ -242,18 +265,20 @@ class _NewEventState extends State<NewEvent> {
                           "end": end.toString(),
                           "color": color.toARGB32(),
                           "category": categoryId,
+                          "allDay": allDay,
                         }, id);
                       } else {
                         widget.events.changeEvent(
                           idToIndex("events", id),
                           Appointment(
-                            startTime: start!,
-                            endTime: end!,
+                            startTime: start,
+                            endTime: end,
                             subject: _titleController.text,
                             notes: _descController.text,
                             color: color,
                             id: id,
-                            resourceIds: [categoryId as Object]
+                            resourceIds: categoryId == null ? null : [categoryId as Object],
+                            isAllDay: allDay,
                           ),
                         );
                         save("events", {
@@ -263,6 +288,7 @@ class _NewEventState extends State<NewEvent> {
                           "end": end.toString(),
                           "color": color.toARGB32(),
                           "category": categoryId,
+                          "allDay": allDay,
                         }, widget.toChange!.id as int);
                       }
                       Navigator.pop(context);

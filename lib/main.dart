@@ -76,7 +76,8 @@ class _MainPageState extends State<MainPage> {
           notes: value["description"],
           color: Color(value["color"] ?? getCategories()[value["category"].toString()]["color"]),
           id: int.parse(key),
-          resourceIds: value["category"] != null ? [value["category"]] : null
+          resourceIds: value["category"] != null ? [value["category"]] : null,
+          isAllDay: value["allDay"],
         ),
       );
     });
