@@ -79,12 +79,15 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   final CalendarController _controller = CalendarController();
+  final CalendarController _controller2 = CalendarController();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final Event events = Event();
 
   @override
   void initState() {
     _controller.view = CalendarView.month;
+    _controller.displayDate = DateTime.now();
+    _controller2.displayDate = DateTime.now();
     (getValue("events") as Map).forEach((key, value) {
       events.addEvent(
         Appointment(
@@ -105,6 +108,7 @@ class _MainPageState extends State<MainPage> {
   @override
   void dispose() {
     _controller.dispose();
+    _controller2.dispose();
     super.dispose();
   }
 
@@ -295,6 +299,7 @@ class _MainPageState extends State<MainPage> {
                   firstDayOfWeek: 1,
                   viewNavigationMode: .none,
                   headerHeight: 0,
+                  controller: _controller2,
                   onTap: (details) {
                     if (details.targetElement == CalendarElement.appointment) {
                       Navigator.push(
