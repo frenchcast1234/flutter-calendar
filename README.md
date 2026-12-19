@@ -10,6 +10,7 @@ A separated calender from your system calendar.
 * Reset everything
 * Light and dark theme
 * Set a color to events and categories
+* All day events
 
 ## How to run and build
 
