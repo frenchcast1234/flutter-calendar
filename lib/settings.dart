@@ -56,6 +56,25 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
             SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Expanded(
+                  child: Text(
+                    "24 hours mode", 
+                    softWrap: true, 
+                    maxLines: 3, 
+                    overflow: TextOverflow.ellipsis
+                  ),
+                ),
+                Switch(
+                  value: getValue("settings.24HoursMode"),
+                  onChanged: (value) => setState(() => setValue("settings.24HoursMode", value)),
+                ),
+              ],
+            ),
+            SizedBox(height: 16),
             SizedBox(
               height: 40,
               width: double.infinity,

@@ -50,8 +50,10 @@ class _NewEventState extends State<NewEvent> {
     if (date == null) return "error";
     if (allDay) {
       return "${date.day}/${date.month}/${date.year}";
+    } else if (getValue("settings.24HoursMode")) {
+      return "${date.hour}:${date.minute} ${date.day}/${date.month}/${date.year}";
     } else {
-      return "${date.hour}h${date.minute} ${date.day}/${date.month}/${date.year}";
+      return "${date.hour % 12}:${date.minute} ${date.hour <= 12 ? "AM" : "PM"} ${date.day}/${date.month}/${date.year}";
     }
   }
 
@@ -124,7 +126,7 @@ class _NewEventState extends State<NewEvent> {
                       context: context,
                       isShowSeconds: false,
                       initialDate: start,
-                      is24HourMode: true,
+                      is24HourMode: getValue("settings.24HoursMode"),
                       title: const Text("Select a start date & time"),
                       type: allDay ? .date : .dateAndTime,
                     );
@@ -146,7 +148,7 @@ class _NewEventState extends State<NewEvent> {
                       context: context,
                       isShowSeconds: false,
                       initialDate: end,
-                      is24HourMode: true,
+                      is24HourMode: getValue("settings.24HoursMode"),
                       title: const Text("Select an end date & time"),
                       type: allDay ? .date : .dateAndTime,
                     );

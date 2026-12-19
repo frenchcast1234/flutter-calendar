@@ -2,7 +2,13 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-const Map<String, dynamic> data = {"theme": "light", "events": {}, "categories": {}, "settings.showDayViewForMorePrecision": true};
+const Map<String, dynamic> data = {
+  "theme": "light", 
+  "events": {}, 
+  "categories": {}, 
+  "settings.showDayViewForMorePrecision": true,
+  "settings.24HoursMode": true,
+};
 late SharedPreferences prefs;
 
 Future<void> start() async {

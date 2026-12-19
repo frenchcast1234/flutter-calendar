@@ -272,6 +272,9 @@ class _MainPageState extends State<MainPage> {
         headerStyle: CalendarHeaderStyle(
           backgroundColor: Theme.of(context).colorScheme.surface
         ),
+        timeSlotViewSettings: TimeSlotViewSettings(
+          timeFormat: getValue("settings.24HoursMode") ? "HH:mm" : "h a"
+        ),
         onTap: (CalendarTapDetails details) async {
           if (!getValue("settings.showDayViewForMorePrecision") || _controller.view == CalendarView.day) {
             if (details.targetElement != CalendarElement.appointment) return;
@@ -294,6 +297,9 @@ class _MainPageState extends State<MainPage> {
                 width: MediaQuery.of(context).size.width - (defaultTargetPlatform == TargetPlatform.android ? 50 : 100),
                 child: SfCalendar(
                   dataSource: events,
+                  timeSlotViewSettings: TimeSlotViewSettings(
+                    timeFormat: getValue("settings.24HoursMode") ? "HH:mm" : "h a"
+                  ),
                   view: CalendarView.day,
                   initialDisplayDate: details.date,
                   firstDayOfWeek: 1,
