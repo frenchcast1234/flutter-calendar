@@ -33,14 +33,32 @@ class _SettingsPageState extends State<SettingsPage> {
           SizedBox(width: 8),
         ],
       ),
-      body: Column(
-        children: [
-          SizedBox(height: 16),
-          SizedBox(
-            height: 40,
-            width: double.infinity,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Expanded(
+                  child: Text(
+                    "Open a day view for more precision in month and week view", 
+                    softWrap: true, 
+                    maxLines: 3, 
+                    overflow: TextOverflow.ellipsis
+                  ),
+                ),
+                Switch(
+                  value: getValue("settings.showDayViewForMorePrecision"),
+                  onChanged: (value) => setState(() => setValue("settings.showDayViewForMorePrecision", value)),
+                ),
+              ],
+            ),
+            SizedBox(height: 8),
+            SizedBox(
+              height: 40,
+              width: double.infinity,
               child: ElevatedButton(
                 onPressed: () async {
                   await showDialog(
@@ -67,10 +85,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
                 child: const Text("Reset")
               ),
-            ),
-          )
-        ],
-      ),
+            )
+          ],
+        ),
+      )
     );
   }
 }

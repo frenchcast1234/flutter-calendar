@@ -134,7 +134,7 @@ class _MainPageState extends State<MainPage> {
                 MaterialPageRoute(
                   builder: (context) => NewEvent(
                     events: events, 
-                    newStartTime: getValue("settings.showDayViewForMonthView") ? null : _controller.selectedDate?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now()
+                    newStartTime: getValue("settings.showDayViewForMorePrecision") ? null : _controller.selectedDate?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now()
                   ),
                 ),
               );
@@ -269,7 +269,7 @@ class _MainPageState extends State<MainPage> {
           backgroundColor: Theme.of(context).colorScheme.surface
         ),
         onTap: (CalendarTapDetails details) async {
-          if (!getValue("settings.showDayViewForMonthView") || _controller.view == CalendarView.day) {
+          if (!getValue("settings.showDayViewForMorePrecision") || _controller.view == CalendarView.day) {
             if (details.targetElement != CalendarElement.appointment) return;
             Appointment appointment = details.appointments![0];
             Navigator.push(
