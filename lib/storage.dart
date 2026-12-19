@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-const Map<String, dynamic> data = {"theme": "light", "events": {}, "categories": {}};
+const Map<String, dynamic> data = {"theme": "light", "events": {}, "categories": {}, "settings.showDayViewForMonthView": true};
 late SharedPreferences prefs;
 
 Future<void> start() async {
@@ -13,7 +13,7 @@ Future<void> start() async {
       tmp[key] = value;
     }
   });
-  prefs.setString("data", jsonEncode(tmp));
+  prefs.setString("data", jsonEncode(data));
 }
 
 dynamic getValue(String key) {

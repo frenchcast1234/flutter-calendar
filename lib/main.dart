@@ -35,7 +35,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ColorScheme lightColorScheme = .fromSeed(seedColor: Colors.lightBlue);
-    ColorScheme darkColorScheme = .fromSeed(seedColor: Colors.indigo, brightness: Brightness.dark);
+    ColorScheme darkColorScheme = .fromSeed(seedColor: Colors.lightBlue, brightness: Brightness.dark);
     
     return MaterialApp(
       title: 'Flutter Demo',
@@ -132,7 +132,10 @@ class _MainPageState extends State<MainPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => NewEvent(events: events, newStartTime: _controller.selectedDate),
+                  builder: (context) => NewEvent(
+                    events: events, 
+                    newStartTime: getValue("settings.showDayViewForMonthView") ? null : _controller.selectedDate?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now()
+                  ),
                 ),
               );
             }),
@@ -262,14 +265,55 @@ class _MainPageState extends State<MainPage> {
           showAgenda: false,
           appointmentDisplayMode: MonthAppointmentDisplayMode.appointment,
         ),
-        onTap: (CalendarTapDetails details) {
-          if (details.targetElement != CalendarElement.appointment) return;
-          Appointment appointment = details.appointments![0];
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => NewEvent(events: events, toChange: appointment),
-            ),
+        headerStyle: CalendarHeaderStyle(
+          backgroundColor: Theme.of(context).colorScheme.surface
+        ),
+        onTap: (CalendarTapDetails details) async {
+          if (!getValue("settings.showDayViewForMonthView") || _controller.view == CalendarView.day) {
+            if (details.targetElement != CalendarElement.appointment) return;
+            Appointment appointment = details.appointments![0];
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => NewEvent(events: events, toChange: appointment),
+              ),
+            );
+            return;
+          }
+          await showDialog<void>(
+            context: context, 
+            builder: (context) => AlertDialog(
+              title: Text("${details.date?.day}/${details.date?.month}/${details.date?.year}"),
+              content: SizedBox(
+                height: MediaQuery.of(context).size.height - 100,
+                width: MediaQuery.of(context).size.width - 100,
+                child: SfCalendar(
+                  dataSource: events,
+                  view: CalendarView.day,
+                  initialDisplayDate: details.date,
+                  firstDayOfWeek: 1,
+                  viewNavigationMode: .none,
+                  headerHeight: 0,
+                  onTap: (details) {
+                    if (details.targetElement == CalendarElement.appointment) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (builder) => NewEvent(events: events, toChange: details.appointments![0])
+                        )
+                      );
+                    } else {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (builder) => NewEvent(events: events, newStartTime: details.date)
+                        )
+                      );
+                    }
+                  },
+                ),
+              )
+            ) 
           );
         },
       ),

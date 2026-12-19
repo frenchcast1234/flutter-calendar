@@ -30,7 +30,7 @@ class _NewEventState extends State<NewEvent> {
   @override
   void initState() {
     key = GlobalKey<FormState>();
-    start = widget.toChange?.startTime ?? widget.newStartTime?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now();
+    start = widget.toChange?.startTime ?? widget.newStartTime ?? DateTime.now();
     end = widget.toChange?.endTime ?? start.add(Duration(hours: 1));
     _titleController = TextEditingController(text: widget.toChange?.subject);
     _descController = TextEditingController(text: widget.toChange?.notes);
