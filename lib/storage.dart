@@ -13,7 +13,7 @@ Future<void> start() async {
       tmp[key] = value;
     }
   });
-  prefs.setString("data", jsonEncode(data));
+  prefs.setString("data", jsonEncode(tmp));
 }
 
 dynamic getValue(String key) {

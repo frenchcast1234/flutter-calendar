@@ -42,10 +42,28 @@ class _SettingsPageState extends State<SettingsPage> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: ElevatedButton(
-                onPressed: () {
-                  resetData();
-                  widget.events.deleteAllElements();
-                  Navigator.pop(context);
+                onPressed: () async {
+                  await showDialog(
+                    context: context, 
+                    builder: (context) => AlertDialog(
+                      title: const Text("Be careful"),
+                      content: const Text("This will reset everything."),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context), 
+                          child: const Text("Cancel")
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            resetData();
+                            widget.events.deleteAllElements();
+                            Navigator.pop(context);
+                          },
+                          child: const Text("OK"),
+                        )
+                      ],
+                    )
+                  );
                 },
                 child: const Text("Reset")
               ),
