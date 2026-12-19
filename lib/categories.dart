@@ -38,6 +38,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                 builder: (context) => AlertDialog(
                   title: const Text("New category"),
                   content: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       TextField(
                         controller: controller,

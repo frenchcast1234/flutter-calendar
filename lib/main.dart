@@ -1,5 +1,6 @@
 import 'package:calendar/categories.dart';
 import 'package:calendar/settings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:provider/provider.dart';
@@ -58,6 +59,11 @@ class MyApp extends StatelessWidget {
             foregroundColor: darkColorScheme.onPrimary,
           )
         )
+      ),
+      builder: (context, child) => SafeArea(
+        top: false,
+        bottom: true,
+        child: child!,
       ),
       home: const MainPage(),
     );
@@ -147,6 +153,7 @@ class _MainPageState extends State<MainPage> {
           children: [
             Column(
               children: [
+                if (defaultTargetPlatform == TargetPlatform.android) SizedBox(height: 24),
                 SizedBox(height: 8),
                 const Text("Change calendar view", style: TextStyle(fontSize: 20, fontWeight: .bold)),
                 SizedBox(height: 8),
