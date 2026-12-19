@@ -284,9 +284,10 @@ class _MainPageState extends State<MainPage> {
             context: context, 
             builder: (context) => AlertDialog(
               title: Text("${details.date?.day}/${details.date?.month}/${details.date?.year}"),
+              insetPadding: EdgeInsets.all(defaultTargetPlatform == TargetPlatform.android ? 25 : 50),
               content: SizedBox(
-                height: MediaQuery.of(context).size.height - 100,
-                width: MediaQuery.of(context).size.width - 100,
+                height: MediaQuery.of(context).size.height - (defaultTargetPlatform == TargetPlatform.android ? 50 : 100),
+                width: MediaQuery.of(context).size.width - (defaultTargetPlatform == TargetPlatform.android ? 50 : 100),
                 child: SfCalendar(
                   dataSource: events,
                   view: CalendarView.day,
