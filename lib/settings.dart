@@ -96,9 +96,10 @@ class _SettingsPageState extends State<SettingsPage> {
                           child: const Text("Cancel")
                         ),
                         TextButton(
-                          onPressed: () {
+                          onPressed: () async {
                             resetData();
                             widget.events.deleteAllElements();
+                            await widget.plugin.cancelAll();
                             Navigator.pop(context);
                           },
                           child: const Text("OK"),
