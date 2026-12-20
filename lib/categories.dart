@@ -148,6 +148,97 @@ class _CategoriesPageState extends State<CategoriesPage> {
             child: ListTile(
               title: Text(categories.values.toList()[index]["title"]),
               leading: Icon(Icons.circle, color: Color(categories.values.toList()[index]["color"])),
+              trailing: IconButton(
+                onPressed: () async {
+                  Color color = Color(categories.values.toList()[index]["color"]);
+                  TextEditingController controller = TextEditingController(text: categories.values.toList()[index]["title"]);
+                  await showDialog(
+                    context: context, 
+                    builder: (builder) => AlertDialog(
+                      title: const Text("Edit"),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextField(
+                            controller: controller,
+                            decoration: const InputDecoration(label: Text("Category name")),
+                          ),
+                          SizedBox(height: 16),
+                          DropdownMenu<Color>(
+                            hintText: "Select a color",
+                            width: double.infinity,
+                            initialSelection: color,
+                            dropdownMenuEntries: [
+                              DropdownMenuEntry<Color>(
+                                value: Color((Colors.red).toARGB32()),
+                                label: "Red",
+                                leadingIcon: const Icon(Icons.circle, color: Colors.red)
+                              ),
+                              DropdownMenuEntry<Color>(
+                                value: Color((Colors.green).toARGB32()),
+                                label: "Green",
+                                leadingIcon: const Icon(Icons.circle, color: Colors.green)
+                              ),
+                              DropdownMenuEntry<Color>(
+                                value: Color((Colors.blue).toARGB32()),
+                                label: "Blue",
+                                leadingIcon: const Icon(Icons.circle, color: Colors.blue)
+                              ),
+                              DropdownMenuEntry<Color>(
+                                value: Color((Colors.orange).toARGB32()),
+                                label: "Orange",
+                                leadingIcon: const Icon(Icons.circle, color: Colors.orange)
+                              ),
+                              DropdownMenuEntry<Color>(
+                                value: Color((Colors.yellow).toARGB32()),
+                                label: "Yellow",
+                                leadingIcon: const Icon(Icons.circle, color: Colors.yellow)
+                              ),
+                              DropdownMenuEntry<Color>(
+                                value: Color((Colors.purple).toARGB32()),
+                                label: "Purple",
+                                leadingIcon: const Icon(Icons.circle, color: Colors.purple)
+                              ),
+                              DropdownMenuEntry<Color>(
+                                value: Color((Colors.pink).toARGB32()),
+                                label: "Pink",
+                                leadingIcon: const Icon(Icons.circle, color: Colors.pink)
+                              ),
+                            ],
+                            onSelected: (value) => color = Color((value ?? Colors.blue).toARGB32()),
+                          ),
+                        ],
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text("Cancel"),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            if (controller.text.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Categories must have a name.")
+                                )
+                              );
+                              return;
+                            }
+                            save("categories", {
+                              "color": color.toARGB32(),
+                              "title": controller.text,
+                            }, int.parse(categories.keys.toList()[index]));
+                            setState(() {});
+                          }, 
+                          child: const Text("OK")
+                        ),
+                      ],
+                    ),
+                  );
+                }, 
+                icon: const Icon(Icons.edit),
+              ),
             ),
           );
         }

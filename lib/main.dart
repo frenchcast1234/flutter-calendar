@@ -316,7 +316,12 @@ class _MainPageState extends State<MainPage> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => NewEvent(events: events, plugin: widget.plugin, toChange: appointment, location: widget.location),
+                builder: (context) => NewEvent(
+                  events: events, 
+                  plugin: widget.plugin, 
+                  toChange: appointment, 
+                  location: widget.location
+                ),
               ),
             );
             return;
@@ -345,14 +350,24 @@ class _MainPageState extends State<MainPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (builder) => NewEvent(events: events, toChange: details.appointments![0], plugin: widget.plugin, location: widget.location)
+                          builder: (builder) => NewEvent(
+                            events: events, 
+                            toChange: details.appointments![0], 
+                            plugin: widget.plugin, 
+                            location: widget.location
+                          )
                         )
                       );
                     } else {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (builder) => NewEvent(events: events, newStartTime: details.date, location: widget.location, plugin: widget.plugin),
+                          builder: (builder) => NewEvent(
+                            events: events, 
+                            newStartTime: details.date, 
+                            location: widget.location, 
+                            plugin: widget.plugin
+                          ),
                         )
                       );
                     }
