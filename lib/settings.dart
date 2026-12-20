@@ -3,10 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'main.dart';
 import 'package:provider/provider.dart';
 import 'event.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart';
 
 class SettingsPage extends StatefulWidget {
   final Event events;
-  const new({super.key, required this.events});
+  final FlutterLocalNotificationsPlugin plugin;
+  final Location location;
+  const new({super.key, required this.events, required this.plugin, required this.location});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -103,6 +107,40 @@ class _SettingsPageState extends State<SettingsPage> {
                   );
                 },
                 child: const Text("Reset")
+              ),
+            ),
+            SizedBox(height: 16),
+            SizedBox(
+              height: 40,
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () async {
+                  NotificationDetails details = const NotificationDetails(
+                    android: AndroidNotificationDetails(
+                      "0e9f2cdc", 
+                      "Event notification channel",
+                      channelDescription: "Event description",
+                      importance: Importance.high,
+                    ),
+                    linux: LinuxNotificationDetails()
+                  );
+                  await widget.plugin.show(
+                    id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+                    title: "Title",
+                    body: "Body",
+                    notificationDetails: details,
+                  );
+
+                  await widget.plugin.zonedSchedule(
+                    id: DateTime.now().millisecondsSinceEpoch ~/ 1000 + 1,
+                    title: "Title 5s",
+                    body: "Body 5s",
+                    scheduledDate: TZDateTime.now(getLocation(widget.location.name)).add(const Duration(seconds: 5)), 
+                    notificationDetails: details, 
+                    androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
+                  );
+                }, 
+                child: const Text("Test notification")
               ),
             )
           ],

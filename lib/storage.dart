@@ -39,7 +39,7 @@ void save(String key, Map event, int? id) {
 }
 
 int newId() {
-  return DateTime.now().millisecondsSinceEpoch;
+  return DateTime.now().millisecondsSinceEpoch ~/ 1000;
 }
 
 int idToIndex(String key, int id) {

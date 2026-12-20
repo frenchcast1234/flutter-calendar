@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
-
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart';
 import 'event.dart';
 import 'storage.dart';
 
@@ -9,7 +10,9 @@ class NewEvent extends StatefulWidget {
   final Event events;
   final Appointment? toChange;
   final DateTime? newStartTime;
-  const NewEvent({super.key, required this.events, this.newStartTime, this.toChange});
+  final Location location;
+  final FlutterLocalNotificationsPlugin plugin;
+  const NewEvent({super.key, required this.events, required this.location, required this.plugin, this.newStartTime, this.toChange});
 
   @override
   State<NewEvent> createState() => _NewEventState();
@@ -248,7 +251,16 @@ class _NewEventState extends State<NewEvent> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16.0),
                   child: ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async {
+                      NotificationDetails details = const NotificationDetails(
+                        android: AndroidNotificationDetails(
+                          "0e9f2cdc", 
+                          "Event notification channel",
+                          channelDescription: "Event description",
+                          importance: Importance.high,
+                        ),
+                        linux: LinuxNotificationDetails()
+                      );
                       if (widget.toChange?.id == null) {
                         widget.events.addEvent(
                           Appointment(
@@ -295,6 +307,24 @@ class _NewEventState extends State<NewEvent> {
                           "allDay": allDay,
                         }, widget.toChange!.id as int);
                       }
+                      if ((allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start).isAfter(DateTime.now())) {
+                        try {
+                          await widget.plugin.zonedSchedule(
+                            id: id,
+                            title: _titleController.text,
+                            body: _descController.text,
+                            scheduledDate: TZDateTime.from(allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start, widget.location), 
+                            notificationDetails: details, 
+                            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
+                          );
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(e.toString()))
+                          );
+                        }
+                      }
+
+                      if (!context.mounted) return;
                       Navigator.pop(context);
                     },
                     child: const Text("Submit"),

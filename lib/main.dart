@@ -4,10 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:provider/provider.dart';
-
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart';
 import 'new_event.dart';
 import 'event.dart';
 import 'storage.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/timezone.dart';
 
 class ThemeNotifier extends ChangeNotifier {
   ThemeMode _mode = getValue("theme") == "light" ? .light : .dark;
@@ -20,17 +23,44 @@ class ThemeNotifier extends ChangeNotifier {
 }
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  FlutterLocalNotificationsPlugin plugin = FlutterLocalNotificationsPlugin();
+  InitializationSettings settings = InitializationSettings(
+    android: AndroidInitializationSettings("@mipmap/ic_launcher"),
+    linux: LinuxInitializationSettings(defaultActionName: "Notification test")
+  );
+  AndroidNotificationChannel channel = AndroidNotificationChannel(
+    "0e9f2cdc",
+    "Events notifications channel",
+    description: "Event description",
+    importance: Importance.high,
+    playSound: true,
+    enableVibration: true,
+  );
+  await plugin.initialize(settings: settings);
+  await plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(channel);
+  AndroidFlutterLocalNotificationsPlugin? android = plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  await android?.requestNotificationsPermission();
+  await android?.requestExactAlarmsPermission();
+
+  initializeTimeZones();
+  TimezoneInfo name = await FlutterTimezone.getLocalTimezone();
+  Location location = getLocation(name.identifier);
+  setLocalLocation(location);
+  
   await start();
   runApp(
     ChangeNotifierProvider(
       create: (_) => ThemeNotifier(),
-      child: const MyApp(),
+      child: MyApp(plugin: plugin, location: location),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final FlutterLocalNotificationsPlugin plugin;
+  final Location location;
+  const MyApp({super.key, required this.plugin, required this.location});
 
   @override
   Widget build(BuildContext context) {
@@ -65,13 +95,15 @@ class MyApp extends StatelessWidget {
         bottom: true,
         child: child!,
       ),
-      home: const MainPage(),
+      home: MainPage(plugin: plugin, location: location),
     );
   }
 }
 
 class MainPage extends StatefulWidget {
-  const new({super.key});
+  final FlutterLocalNotificationsPlugin plugin;
+  final Location location;
+  const new({super.key, required this.plugin, required this.location});
 
   @override
   State<MainPage> createState() => _MainPageState();
@@ -88,7 +120,7 @@ class _MainPageState extends State<MainPage> {
     _controller.view = CalendarView.month;
     _controller.displayDate = DateTime.now();
     _controller2.displayDate = DateTime.now();
-    (getValue("events") as Map).forEach((key, value) {
+    (getValue("events") as Map).forEach((key, value) async {
       events.addEvent(
         Appointment(
           startTime: DateTime.parse(value["start"]),
@@ -138,6 +170,8 @@ class _MainPageState extends State<MainPage> {
                 MaterialPageRoute(
                   builder: (context) => NewEvent(
                     events: events, 
+                    plugin: widget.plugin,
+                    location: widget.location, 
                     newStartTime: getValue("settings.showDayViewForMorePrecision") ? null : _controller.selectedDate?.add(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute)) ?? DateTime.now()
                   ),
                 ),
@@ -245,7 +279,7 @@ class _MainPageState extends State<MainPage> {
                         Navigator.push(
                           context, 
                           MaterialPageRoute(
-                            builder: (builder) => SettingsPage(events: events),
+                            builder: (builder) => SettingsPage(events: events, plugin: widget.plugin, location: widget.location),
                           )
                         );
                       }, 
@@ -282,7 +316,7 @@ class _MainPageState extends State<MainPage> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => NewEvent(events: events, toChange: appointment),
+                builder: (context) => NewEvent(events: events, plugin: widget.plugin, toChange: appointment, location: widget.location),
               ),
             );
             return;
@@ -311,14 +345,14 @@ class _MainPageState extends State<MainPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (builder) => NewEvent(events: events, toChange: details.appointments![0])
+                          builder: (builder) => NewEvent(events: events, toChange: details.appointments![0], plugin: widget.plugin, location: widget.location)
                         )
                       );
                     } else {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (builder) => NewEvent(events: events, newStartTime: details.date)
+                          builder: (builder) => NewEvent(events: events, newStartTime: details.date, location: widget.location, plugin: widget.plugin),
                         )
                       );
                     }
