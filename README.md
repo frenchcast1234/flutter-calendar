@@ -23,12 +23,6 @@ flutter run -d linux
 ```bash
 flutter build linux
 ```
-**Build for web**
-```bash
-flutter build web
-```
-> [!WARNING]
-> You must use a local server to use the web build.
 
 ## Screenshots
 
