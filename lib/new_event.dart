@@ -25,6 +25,7 @@ class _NewEventState extends State<NewEvent> {
   late DateTime end;
   late TextEditingController _titleController;
   late TextEditingController _descController;
+  late TextEditingController _locationController;
   late Color color;
   late int id;
   late Duration offset;
@@ -38,6 +39,7 @@ class _NewEventState extends State<NewEvent> {
     end = widget.toChange?.endTime ?? start.add(Duration(hours: 1));
     _titleController = TextEditingController(text: widget.toChange?.subject);
     _descController = TextEditingController(text: widget.toChange?.notes);
+    _locationController = TextEditingController(text: widget.toChange?.location);
     color = Color((widget.toChange?.color ?? Colors.blue).toARGB32());
     id = widget.toChange?.id as int? ?? newId();
     categoryId = widget.toChange?.resourceIds?[0] as String?;
@@ -108,6 +110,10 @@ class _NewEventState extends State<NewEvent> {
               TextFormField(
                 controller: _descController,
                 decoration: const InputDecoration(labelText: "Description"),
+              ),
+              TextFormField(
+                controller: _locationController,
+                decoration: const InputDecoration(labelText: "Location"),
               ),
               SizedBox(height: 16),
               Row(
@@ -274,6 +280,7 @@ class _NewEventState extends State<NewEvent> {
                             id: id,
                             resourceIds: categoryId == null ? null : [categoryId as Object],
                             isAllDay: allDay,
+                            location: _locationController.text,
                           ),
                         );
                         save("events", {
@@ -284,6 +291,7 @@ class _NewEventState extends State<NewEvent> {
                           "color": color.toARGB32(),
                           "category": categoryId,
                           "allDay": allDay,
+                          "location": _locationController.text,
                         }, id);
                       } else {
                         widget.events.changeEvent(
@@ -297,6 +305,7 @@ class _NewEventState extends State<NewEvent> {
                             id: id,
                             resourceIds: categoryId == null ? null : [categoryId as Object],
                             isAllDay: allDay,
+                            location: _locationController.text,
                           ),
                         );
                         save("events", {
@@ -307,6 +316,7 @@ class _NewEventState extends State<NewEvent> {
                           "color": color.toARGB32(),
                           "category": categoryId,
                           "allDay": allDay,
+                          "location": _locationController.text,
                         }, widget.toChange!.id as int);
                       }
                       if (
