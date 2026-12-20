@@ -11,6 +11,7 @@ A separated calender from your system calendar.
 * Light and dark theme
 * Set a color to events and categories
 * All day events
+* Notifications (Android only)
 
 ## How to run and build
 
