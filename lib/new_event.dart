@@ -80,6 +80,7 @@ class _NewEventState extends State<NewEvent> {
                 onPressed: () {
                   widget.events.deleteEvent(idToIndex("events", id));
                   remove("events", widget.toChange!.id as int);
+                  widget.plugin.cancel(id: widget.toChange!.id as int);
                   Navigator.pop(context);
                 }, 
                 icon: const Icon(Icons.delete_outline),
