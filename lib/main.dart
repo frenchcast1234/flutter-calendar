@@ -57,45 +57,56 @@ void main() async {
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   final FlutterLocalNotificationsPlugin plugin;
   final Location location;
+  static final ValueNotifier<Color> seedColor = ValueNotifier(Color(getValue("seedColor")));
   const MyApp({super.key, required this.plugin, required this.location});
 
   @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
   Widget build(BuildContext context) {
-    ColorScheme lightColorScheme = .fromSeed(seedColor: Colors.lightBlue);
-    ColorScheme darkColorScheme = .fromSeed(seedColor: Colors.lightBlue, brightness: Brightness.dark);
-    
-    return MaterialApp(
-      title: 'Flutter Demo',
-      debugShowCheckedModeBanner: false,
-      themeMode: context.watch<ThemeNotifier>().mode,
-      theme: ThemeData(
-        brightness: Brightness.light,
-        colorScheme: lightColorScheme,
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: lightColorScheme.primary,
-            foregroundColor: lightColorScheme.onPrimary,
-          )
-        )
-      ),
-      darkTheme: ThemeData(
-        colorScheme: darkColorScheme,
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: darkColorScheme.primary,
-            foregroundColor: darkColorScheme.onPrimary,
-          )
-        )
-      ),
-      builder: (context, child) => SafeArea(
-        top: false,
-        bottom: true,
-        child: child!,
-      ),
-      home: MainPage(plugin: plugin, location: location),
+    return ValueListenableBuilder(
+      valueListenable: MyApp.seedColor, 
+      builder: (context, seed, _) {
+        ColorScheme lightColorScheme = .fromSeed(seedColor: seed);
+        ColorScheme darkColorScheme = .fromSeed(seedColor: seed, brightness: Brightness.dark);
+        
+        return MaterialApp(
+          title: 'Flutter Demo',
+          debugShowCheckedModeBanner: false,
+          themeMode: context.watch<ThemeNotifier>().mode,
+          theme: ThemeData(
+            brightness: Brightness.light,
+            colorScheme: lightColorScheme,
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: lightColorScheme.primary,
+                foregroundColor: lightColorScheme.onPrimary,
+              )
+            )
+          ),
+          darkTheme: ThemeData(
+            colorScheme: darkColorScheme,
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: darkColorScheme.primary,
+                foregroundColor: darkColorScheme.onPrimary,
+              )
+            )
+          ),
+          builder: (context, child) => SafeArea(
+            top: false,
+            bottom: true,
+            child: child!,
+          ),
+          home: MainPage(plugin: widget.plugin, location: widget.location),
+        );
+      }
     );
   }
 }

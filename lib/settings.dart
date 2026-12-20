@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'event.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart';
+import 'package:flex_color_picker/flex_color_picker.dart';
+import 'main.dart';
 
 class SettingsPage extends StatefulWidget {
   final Event events;
@@ -17,7 +19,7 @@ class SettingsPage extends StatefulWidget {
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends State<SettingsPage> {
+class _SettingsPageState extends State<SettingsPage> {  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -109,6 +111,58 @@ class _SettingsPageState extends State<SettingsPage> {
                   );
                 },
                 child: const Text("Reset")
+              ),
+            ),
+            SizedBox(height: 16),
+            SizedBox(
+              height: 40,
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () async {
+                  await showDialog(
+                    context: context, 
+                    builder: (builder) => AlertDialog(
+                      title: const Text("Choose a color"),
+                      content: SingleChildScrollView(
+                        child: ColorPicker(
+                          color: MyApp.seedColor.value,
+                          onColorChanged: (color) => setState(() {
+                            MyApp.seedColor.value = color;
+                          }),
+                          pickersEnabled: const {
+                            ColorPickerType.primary: false,
+                            ColorPickerType.accent: false,
+                            ColorPickerType.wheel: true,
+                          },
+                          showColorCode: true,
+                          colorCodeHasColor: true,
+                          enableShadesSelection: false,
+                          copyPasteBehavior: const ColorPickerCopyPasteBehavior(
+                            copyFormat: ColorPickerCopyFormat.hexRRGGBB,
+                            parseShortHexCode: true,
+                          ),
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            MyApp.seedColor.value = Color(getValue("seedColor"));
+                            Navigator.pop(context);
+                          },
+                          child: const Text("Cancel"),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setValue("seedColor", MyApp.seedColor.value.toARGB32());
+                            Navigator.pop(context);
+                          }, 
+                          child: const Text("OK")
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                child: const Text("Choose app color")
               ),
             ),
             SizedBox(height: 16),
