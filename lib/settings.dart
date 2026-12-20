@@ -19,7 +19,7 @@ class SettingsPage extends StatefulWidget {
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends State<SettingsPage> {  
+class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,7 +35,7 @@ class _SettingsPageState extends State<SettingsPage> {
         actions: [
           Switch(
             value: context.read<ThemeNotifier>().mode == .dark,
-            onChanged: (value) => context.read<ThemeNotifier>().toggle(value),
+            onChanged: (value) => context.read<ThemeNotifier>().setMode(value),
           ),
           SizedBox(width: 8),
         ],
@@ -119,47 +119,59 @@ class _SettingsPageState extends State<SettingsPage> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () async {
+                  bool initialTheme = context.read<ThemeNotifier>().mode == .dark;
+                  Color initialColor = Color(getValue("seedColor"));
                   await showDialog(
                     context: context, 
-                    builder: (builder) => AlertDialog(
-                      title: const Text("Choose a color"),
-                      content: SingleChildScrollView(
-                        child: ColorPicker(
-                          color: MyApp.seedColor.value,
-                          onColorChanged: (color) => setState(() {
-                            MyApp.seedColor.value = color;
-                          }),
-                          pickersEnabled: const {
-                            ColorPickerType.primary: false,
-                            ColorPickerType.accent: false,
-                            ColorPickerType.wheel: true,
-                          },
-                          showColorCode: true,
-                          colorCodeHasColor: true,
-                          enableShadesSelection: false,
-                          copyPasteBehavior: const ColorPickerCopyPasteBehavior(
-                            copyFormat: ColorPickerCopyFormat.hexRRGGBB,
-                            parseShortHexCode: true,
+                    builder: (builder) {
+                      return AlertDialog(
+                        title: const Text("Choose a color"),
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ColorPicker(
+                              color: MyApp.seedColor.value,
+                              onColorChanged: (color) => setState(() {
+                                MyApp.seedColor.value = color;
+                              }),
+                              pickersEnabled: const {
+                                ColorPickerType.primary: false,
+                                ColorPickerType.accent: false,
+                                ColorPickerType.wheel: true,
+                              },
+                              showColorCode: true,
+                              colorCodeHasColor: true,
+                              enableShadesSelection: false,
+                              copyPasteBehavior: const ColorPickerCopyPasteBehavior(
+                                copyFormat: ColorPickerCopyFormat.hexRRGGBB,
+                                parseShortHexCode: true,
+                              ),
+                            ),
+                            Switch(
+                              value: context.read<ThemeNotifier>().mode == .dark,
+                              onChanged: (value) => context.read<ThemeNotifier>().setMode(value),
+                            ),
+                          ]
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              MyApp.seedColor.value = initialColor;
+                              context.read<ThemeNotifier>().setMode(initialTheme);
+                              Navigator.pop(context);
+                            },
+                            child: const Text("Cancel"),
                           ),
-                        ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            MyApp.seedColor.value = Color(getValue("seedColor"));
-                            Navigator.pop(context);
-                          },
-                          child: const Text("Cancel"),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            setValue("seedColor", MyApp.seedColor.value.toARGB32());
-                            Navigator.pop(context);
-                          }, 
-                          child: const Text("OK")
-                        ),
-                      ],
-                    ),
+                          TextButton(
+                            onPressed: () {
+                              setValue("seedColor", MyApp.seedColor.value.toARGB32());
+                              Navigator.pop(context);
+                            }, 
+                            child: const Text("OK")
+                          ),
+                        ],
+                      );
+                    },
                   );
                 },
                 child: const Text("Choose app color")

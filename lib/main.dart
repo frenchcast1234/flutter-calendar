@@ -15,7 +15,7 @@ import 'package:timezone/timezone.dart';
 class ThemeNotifier extends ChangeNotifier {
   ThemeMode _mode = getValue("theme") == "light" ? .light : .dark;
   ThemeMode get mode => _mode;
-  void toggle(bool dark) {
+  void setMode(bool dark) {
     _mode = dark ? .dark : .light;
     notifyListeners();
     setValue("theme", _mode == .light ? "light" : "dark");
