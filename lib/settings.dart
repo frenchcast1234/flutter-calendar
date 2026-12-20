@@ -1,4 +1,5 @@
 import 'package:calendar/storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'main.dart';
 import 'package:provider/provider.dart';
@@ -131,14 +132,16 @@ class _SettingsPageState extends State<SettingsPage> {
                     notificationDetails: details,
                   );
 
-                  await widget.plugin.zonedSchedule(
-                    id: DateTime.now().millisecondsSinceEpoch ~/ 1000 + 1,
-                    title: "Title 5s",
-                    body: "Body 5s",
-                    scheduledDate: TZDateTime.now(getLocation(widget.location.name)).add(const Duration(seconds: 5)), 
-                    notificationDetails: details, 
-                    androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
-                  );
+                  if (defaultTargetPlatform == TargetPlatform.android) {
+                    await widget.plugin.zonedSchedule(
+                      id: DateTime.now().millisecondsSinceEpoch ~/ 1000 + 1,
+                      title: "Title 5s",
+                      body: "Body 5s",
+                      scheduledDate: TZDateTime.now(getLocation(widget.location.name)).add(const Duration(seconds: 5)), 
+                      notificationDetails: details, 
+                      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
+                    );
+                  }
                 }, 
                 child: const Text("Test notification")
               ),

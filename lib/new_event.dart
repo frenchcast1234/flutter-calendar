@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
@@ -307,21 +308,18 @@ class _NewEventState extends State<NewEvent> {
                           "allDay": allDay,
                         }, widget.toChange!.id as int);
                       }
-                      if ((allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start).isAfter(DateTime.now())) {
-                        try {
-                          await widget.plugin.zonedSchedule(
-                            id: id,
-                            title: _titleController.text,
-                            body: _descController.text,
-                            scheduledDate: TZDateTime.from(allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start, widget.location), 
-                            notificationDetails: details, 
-                            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
-                          );
-                        } catch (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(e.toString()))
-                          );
-                        }
+                      if (
+                        (allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start).isAfter(DateTime.now()) 
+                        && defaultTargetPlatform == TargetPlatform.android
+                      ) {
+                        await widget.plugin.zonedSchedule(
+                          id: id,
+                          title: _titleController.text,
+                          body: _descController.text,
+                          scheduledDate: TZDateTime.from(allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start, widget.location), 
+                          notificationDetails: details, 
+                          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
+                        );
                       }
 
                       if (!context.mounted) return;
