@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const Map<String, dynamic> data = {
-  "theme": "light", 
+  "settings.theme": false, 
   "events": {}, 
   "categories": {}, 
   "settings.showDayViewForMorePrecision": true,
   "settings.24HoursMode": true,
-  "seedColor": 4280391411,
+  "settings.seedColor": 4280391411,
 };
 late SharedPreferences prefs;
 

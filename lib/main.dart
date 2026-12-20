@@ -13,12 +13,12 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart';
 
 class ThemeNotifier extends ChangeNotifier {
-  ThemeMode _mode = getValue("theme") == "light" ? .light : .dark;
+  ThemeMode _mode = getValue("settings.theme") == "light" ? .light : .dark;
   ThemeMode get mode => _mode;
   void setMode(bool dark) {
     _mode = dark ? .dark : .light;
     notifyListeners();
-    setValue("theme", _mode == .light ? "light" : "dark");
+    setValue("settings.theme", _mode == .light ? "light" : "dark");
   }
 }
 
@@ -60,7 +60,7 @@ void main() async {
 class MyApp extends StatefulWidget {
   final FlutterLocalNotificationsPlugin plugin;
   final Location location;
-  static final ValueNotifier<Color> seedColor = ValueNotifier(Color(getValue("seedColor")));
+  static final ValueNotifier<Color> seedColor = ValueNotifier(Color(getValue("settings.seedColor")));
   const MyApp({super.key, required this.plugin, required this.location});
 
   @override

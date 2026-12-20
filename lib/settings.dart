@@ -102,6 +102,9 @@ class _SettingsPageState extends State<SettingsPage> {
                             resetData();
                             widget.events.deleteAllElements();
                             await widget.plugin.cancelAll();
+                            if (!context.mounted) return;
+                            context.read<ThemeNotifier>().setMode(getValue("settings.theme") == "dark");
+                            MyApp.seedColor.value = Color(getValue("settings.seedColor"));
                             Navigator.pop(context);
                           },
                           child: const Text("OK"),
@@ -120,7 +123,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: ElevatedButton(
                 onPressed: () async {
                   bool initialTheme = context.read<ThemeNotifier>().mode == .dark;
-                  Color initialColor = Color(getValue("seedColor"));
+                  Color initialColor = Color(getValue("settings.seedColor"));
                   await showDialog(
                     context: context, 
                     builder: (builder) {
@@ -164,7 +167,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                           TextButton(
                             onPressed: () {
-                              setValue("seedColor", MyApp.seedColor.value.toARGB32());
+                              setValue("settings.seedColor", MyApp.seedColor.value.toARGB32());
                               Navigator.pop(context);
                             }, 
                             child: const Text("OK")
