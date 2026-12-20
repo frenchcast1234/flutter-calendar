@@ -142,7 +142,8 @@ class _MainPageState extends State<MainPage> {
           id: int.parse(key),
           resourceIds: value["category"] != null ? [value["category"]] : null,
           isAllDay: value["allDay"],
-          location: value["location"]
+          location: value["location"],
+          recurrenceRule: parseRRULE(value["rrule"])
         ),
       );
     });

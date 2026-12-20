@@ -7,6 +7,17 @@ import 'package:timezone/timezone.dart';
 import 'event.dart';
 import 'storage.dart';
 
+String parseRRULE(Map<String, dynamic> event) {  
+  String val = "";
+  event.forEach((key, value) {
+    if (event[key] != null) {
+      val += ";${key.toUpperCase()}=$value";
+    } 
+  });
+  if (val.startsWith(";")) val = val.substring(1);
+  return val;
+}
+
 class NewEvent extends StatefulWidget {
   final Event events;
   final Appointment? toChange;
@@ -31,6 +42,10 @@ class _NewEventState extends State<NewEvent> {
   late Duration offset;
   late String? categoryId;
   late bool allDay;
+  late bool repeat;
+  late String freq;
+  late int interval;
+  late int count;
 
   @override
   void initState() {
@@ -49,6 +64,10 @@ class _NewEventState extends State<NewEvent> {
       hours: end.hour - start.hour,
       minutes: end.minute - start.minute,
     );
+    repeat = widget.toChange?.recurrenceRule != null;
+    freq = "DAILY";
+    interval = 1;
+    count = 10;
     super.initState();
   }
 
@@ -91,259 +110,377 @@ class _NewEventState extends State<NewEvent> {
               SizedBox(width: 8),
             ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: key,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _titleController,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Please enter a name.";
-                  }
-                  return null;
-                },
-                decoration: const InputDecoration(labelText: "Event name"),
-              ),
-              TextFormField(
-                controller: _descController,
-                decoration: const InputDecoration(labelText: "Description"),
-              ),
-              TextFormField(
-                controller: _locationController,
-                decoration: const InputDecoration(labelText: "Location"),
-              ),
-              SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  const Text("Is all day ?"),
-                  Switch(
-                    value: allDay, 
-                    onChanged: (value) => setState(() => allDay = value),
-                  )
-                ],
-              ),
-              SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                height: 40,
-                child: ElevatedButton(
-                  onPressed: () async {
-                    DateTime? newStart = await showOmniDateTimePicker(
-                      context: context,
-                      isShowSeconds: false,
-                      initialDate: start,
-                      is24HourMode: getValue("settings.24HoursMode"),
-                      title: const Text("Select a start date & time"),
-                      type: allDay ? .date : .dateAndTime,
-                    );
-                    if (newStart == null) return;
-                    start = newStart;
-                    end = start.add(offset);
-                    setState(() {});
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Form(
+            key: key,
+            child: Column(
+            mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: _titleController,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Please enter a name.";
+                    }
+                    return null;
                   },
-                  child: Text("Start : ${toStringDate(start)}"),
+                  decoration: const InputDecoration(labelText: "Event name"),
                 ),
-              ),
-              SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                height: 40,
-                child: ElevatedButton(
-                  onPressed: () async {
-                    DateTime? newEnd = await showOmniDateTimePicker(
-                      context: context,
-                      isShowSeconds: false,
-                      initialDate: end,
-                      is24HourMode: getValue("settings.24HoursMode"),
-                      title: const Text("Select an end date & time"),
-                      type: allDay ? .date : .dateAndTime,
-                    );
-                    if (newEnd == null) return;
-                    setState(() {
-                      if (newEnd.isBefore(start)) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("New end is before start."),
-                          )
-                        );
-                        return;
-                      }
-                      end = newEnd;
-                      offset = Duration(
-                        days: end.day - start.day,
-                        hours: end.hour - start.hour,
-                        minutes: end.minute - start.minute,
-                      );
-                    });
-                  },
-                  child: Text("End : ${toStringDate(end)}"),
+                TextFormField(
+                  controller: _descController,
+                  decoration: const InputDecoration(labelText: "Description"),
                 ),
-              ),
-              SizedBox(height: 16),
-              DropdownMenu<Color>(
-                hintText: "Select a color",
-                width: double.infinity,
-                initialSelection: color,
-                dropdownMenuEntries: [
-                  DropdownMenuEntry<Color>(
-                    value: Color((Colors.red).toARGB32()),
-                    label: "Red",
-                    leadingIcon: const Icon(Icons.circle, color: Colors.red)
-                  ),
-                  DropdownMenuEntry<Color>(
-                    value: Color((Colors.green).toARGB32()),
-                    label: "Green",
-                    leadingIcon: const Icon(Icons.circle, color: Colors.green)
-                  ),
-                  DropdownMenuEntry<Color>(
-                    value: Color((Colors.blue).toARGB32()),
-                    label: "Blue",
-                    leadingIcon: const Icon(Icons.circle, color: Colors.blue)
-                  ),
-                  DropdownMenuEntry<Color>(
-                    value: Color((Colors.orange).toARGB32()),
-                    label: "Orange",
-                    leadingIcon: const Icon(Icons.circle, color: Colors.orange)
-                  ),
-                  DropdownMenuEntry<Color>(
-                    value: Color((Colors.yellow).toARGB32()),
-                    label: "Yellow",
-                    leadingIcon: const Icon(Icons.circle, color: Colors.yellow)
-                  ),
-                  DropdownMenuEntry<Color>(
-                    value: Color((Colors.purple).toARGB32()),
-                    label: "Purple",
-                    leadingIcon: const Icon(Icons.circle, color: Colors.purple)
-                  ),
-                  DropdownMenuEntry<Color>(
-                    value: Color((Colors.pink).toARGB32()),
-                    label: "Pink",
-                    leadingIcon: const Icon(Icons.circle, color: Colors.pink)
-                  ),
-                ],
-                onSelected: (value) => setState(() {
-                  color = Color((value ?? Colors.blue).toARGB32());
-                }),
-              ),
-              SizedBox(height: 8),
-              DropdownMenu<String?>(
-                hintText: "Select a category",
-                width: double.infinity,
-                initialSelection: categoryId,
-                dropdownMenuEntries: [
-                  DropdownMenuEntry(
-                    value: null, 
-                    label: "No category"
-                  ),
-                  for (String key in getCategories().keys) ...[
-                    DropdownMenuEntry(
-                      value: key, 
-                      label: getCategories()[key]["title"],
-                      leadingIcon: Icon(Icons.circle, color: Color(getCategories()[key]["color"]))
+                TextFormField(
+                  controller: _locationController,
+                  decoration: const InputDecoration(labelText: "Location"),
+                ),
+                SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    const Text("Is all day ?"),
+                    Switch(
+                      value: allDay, 
+                      onChanged: (value) => setState(() => allDay = value),
                     )
-                  ]
-                ],
-                onSelected: (value) => setState(() {
-                  if (value == null) return;
-                  categoryId = value;
-                  color = Color(getCategories()[value]["color"]);
-                }),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
+                  ],
+                ),
+                SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 40,
                   child: ElevatedButton(
                     onPressed: () async {
-                      NotificationDetails details = const NotificationDetails(
-                        android: AndroidNotificationDetails(
-                          "0e9f2cdc", 
-                          "Event notification channel",
-                          channelDescription: "Event description",
-                          importance: Importance.high,
-                        ),
-                        linux: LinuxNotificationDetails()
+                      DateTime? newStart = await showOmniDateTimePicker(
+                        context: context,
+                        isShowSeconds: false,
+                        initialDate: start,
+                        is24HourMode: getValue("settings.24HoursMode"),
+                        title: const Text("Select a start date & time"),
+                        type: allDay ? .date : .dateAndTime,
                       );
-                      if (widget.toChange?.id == null) {
-                        widget.events.addEvent(
-                          Appointment(
-                            startTime: start,
-                            endTime: end,
-                            subject: _titleController.text,
-                            notes: _descController.text,
-                            color: color,
-                            id: id,
-                            resourceIds: categoryId == null ? null : [categoryId as Object],
-                            isAllDay: allDay,
-                            location: _locationController.text,
-                          ),
-                        );
-                        save("events", {
-                          "title": _titleController.text,
-                          "description": _descController.text,
-                          "start": start.toString(),
-                          "end": end.toString(),
-                          "color": color.toARGB32(),
-                          "category": categoryId,
-                          "allDay": allDay,
-                          "location": _locationController.text,
-                        }, id);
-                      } else {
-                        widget.events.changeEvent(
-                          idToIndex("events", id),
-                          Appointment(
-                            startTime: start,
-                            endTime: end,
-                            subject: _titleController.text,
-                            notes: _descController.text,
-                            color: color,
-                            id: id,
-                            resourceIds: categoryId == null ? null : [categoryId as Object],
-                            isAllDay: allDay,
-                            location: _locationController.text,
-                          ),
-                        );
-                        save("events", {
-                          "title": _titleController.text,
-                          "description": _descController.text,
-                          "start": start.toString(),
-                          "end": end.toString(),
-                          "color": color.toARGB32(),
-                          "category": categoryId,
-                          "allDay": allDay,
-                          "location": _locationController.text,
-                        }, widget.toChange!.id as int);
-                      }
-                      if (
-                        (allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start).isAfter(DateTime.now()) 
-                        && defaultTargetPlatform == TargetPlatform.android
-                      ) {
-                        await widget.plugin.zonedSchedule(
-                          id: id,
-                          title: _titleController.text,
-                          body: _descController.text,
-                          scheduledDate: TZDateTime.from(allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start, widget.location), 
-                          notificationDetails: details, 
-                          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
-                        );
-                      }
-
-                      if (!context.mounted) return;
-                      Navigator.pop(context);
+                      if (newStart == null) return;
+                      start = newStart;
+                      end = start.add(offset);
+                      setState(() {});
                     },
-                    child: const Text("Submit"),
+                    child: Text("Start : ${toStringDate(start)}"),
                   ),
                 ),
-              ),
-            ],
+                SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 40,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      DateTime? newEnd = await showOmniDateTimePicker(
+                        context: context,
+                        isShowSeconds: false,
+                        initialDate: end,
+                        is24HourMode: getValue("settings.24HoursMode"),
+                        title: const Text("Select an end date & time"),
+                        type: allDay ? .date : .dateAndTime,
+                      );
+                      if (newEnd == null) return;
+                      setState(() {
+                        if (newEnd.isBefore(start)) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("New end is before start."),
+                            )
+                          );
+                          return;
+                        }
+                        end = newEnd;
+                        offset = Duration(
+                          days: end.day - start.day,
+                          hours: end.hour - start.hour,
+                          minutes: end.minute - start.minute,
+                        );
+                      });
+                    },
+                    child: Text("End : ${toStringDate(end)}"),
+                  ),
+                ),
+                SizedBox(height: 16),
+                DropdownMenu<Color>(
+                  hintText: "Select a color",
+                  width: double.infinity,
+                  initialSelection: color,
+                  dropdownMenuEntries: [
+                    DropdownMenuEntry<Color>(
+                      value: Color((Colors.red).toARGB32()),
+                      label: "Red",
+                      leadingIcon: const Icon(Icons.circle, color: Colors.red)
+                    ),
+                    DropdownMenuEntry<Color>(
+                      value: Color((Colors.green).toARGB32()),
+                      label: "Green",
+                      leadingIcon: const Icon(Icons.circle, color: Colors.green)
+                    ),
+                    DropdownMenuEntry<Color>(
+                      value: Color((Colors.blue).toARGB32()),
+                      label: "Blue",
+                      leadingIcon: const Icon(Icons.circle, color: Colors.blue)
+                    ),
+                    DropdownMenuEntry<Color>(
+                      value: Color((Colors.orange).toARGB32()),
+                      label: "Orange",
+                      leadingIcon: const Icon(Icons.circle, color: Colors.orange)
+                    ),
+                    DropdownMenuEntry<Color>(
+                      value: Color((Colors.yellow).toARGB32()),
+                      label: "Yellow",
+                      leadingIcon: const Icon(Icons.circle, color: Colors.yellow)
+                    ),
+                    DropdownMenuEntry<Color>(
+                      value: Color((Colors.purple).toARGB32()),
+                      label: "Purple",
+                      leadingIcon: const Icon(Icons.circle, color: Colors.purple)
+                    ),
+                    DropdownMenuEntry<Color>(
+                      value: Color((Colors.pink).toARGB32()),
+                      label: "Pink",
+                      leadingIcon: const Icon(Icons.circle, color: Colors.pink)
+                    ),
+                  ],
+                  onSelected: (value) => setState(() {
+                    color = Color((value ?? Colors.blue).toARGB32());
+                  }),
+                ),
+                SizedBox(height: 8),
+                DropdownMenu<String?>(
+                  hintText: "Select a category",
+                  width: double.infinity,
+                  initialSelection: categoryId,
+                  dropdownMenuEntries: [
+                    DropdownMenuEntry(
+                      value: null, 
+                      label: "No category"
+                    ),
+                    for (String key in getCategories().keys) ...[
+                      DropdownMenuEntry(
+                        value: key, 
+                        label: getCategories()[key]["title"],
+                        leadingIcon: Icon(Icons.circle, color: Color(getCategories()[key]["color"]))
+                      )
+                    ]
+                  ],
+                  onSelected: (value) => setState(() {
+                    if (value == null) return;
+                    categoryId = value;
+                    color = Color(getCategories()[value]["color"]);
+                  }),
+                ),
+                SizedBox(height: 16),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text("Repeat"),
+                        Switch(
+                          value: repeat, 
+                          onChanged: (value) => setState(() => repeat = value)
+                        )
+                      ]
+                    ),
+                    if (repeat) ...[
+                      SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(16)
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text("Frequence"),
+                            DropdownMenu<String?>(
+                              initialSelection: freq,
+                              width: double.infinity,
+                              dropdownMenuEntries: [
+                                DropdownMenuEntry(
+                                  value: "DAILY", 
+                                  label: "Daily"
+                                ),
+                                DropdownMenuEntry(
+                                  value: "WEEKLY", 
+                                  label: "Weekly"
+                                ),
+                                DropdownMenuEntry(
+                                  value: "MONTHLY", 
+                                  label: "Monthly"
+                                ),
+                                DropdownMenuEntry(
+                                  value: "YEARLY", 
+                                  label: "Yearly"
+                                ),
+                              ],
+                              onSelected: (value) => setState(() => freq = value ?? freq),
+                            ),
+                            // switch (freq) {
+                            //   "DAILY" => Column(
+                            //     mainAxisSize: MainAxisSize.min,
+                            //     children: [
+                            //       
+                            //     ],
+                            //   ),
+                            //   "WEEKLY" => Column(
+                            //     mainAxisSize: MainAxisSize.min,
+                            //     children: [
+                            //       
+                            //     ],
+                            //   ),
+                            //   "MONTHLY" => Column(
+                            //     mainAxisSize: MainAxisSize.min,
+                            //     children: [
+                            //       
+                            //     ],
+                            //   ),
+                            //   "YEARLY" => Column(
+                            //     mainAxisSize: MainAxisSize.min,
+                            //     children: [
+                            //       
+                            //     ],
+                            //   ),
+                            //   _ => SizedBox()
+                            // }
+                            SizedBox(height: 8),
+                            const Text("Interval"),
+                            Row(
+                              mainAxisSize: MainAxisSize.max,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                IconButton(
+                                  onPressed: () => setState(() => interval = (interval - 1).clamp(1, 365)), 
+                                  icon: const Icon(Icons.remove)
+                                ),
+                                Text(interval.toString()),
+                                IconButton(
+                                  onPressed: () => setState(() => interval = (interval + 1).clamp(1, 9999)), 
+                                  icon: const Icon(Icons.add)
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8),
+                            const Text("Count"),
+                            Row(
+                              mainAxisSize: MainAxisSize.max,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                IconButton(
+                                  onPressed: () => setState(() => count = (count - 1).clamp(2, 365)), 
+                                  icon: const Icon(Icons.remove)
+                                ),
+                                Text(count.toString()),
+                                IconButton(
+                                  onPressed: () => setState(() => count = (count + 1).clamp(2, 9999)), 
+                                  icon: const Icon(Icons.add)
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      )
+                    ]
+                  ],
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16.0),
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        NotificationDetails details = const NotificationDetails(
+                          android: AndroidNotificationDetails(
+                            "0e9f2cdc", 
+                            "Event notification channel",
+                            channelDescription: "Event description",
+                            importance: Importance.high,
+                          ),
+                          linux: LinuxNotificationDetails()
+                        );
+                        Map<String, dynamic> rrule = repeat ? {
+                          "freq": freq,
+                          "interval": interval,
+                          "count": count,
+                        } : {};
+                        if (widget.toChange?.id == null) {
+                          widget.events.addEvent(
+                            Appointment(
+                              startTime: start,
+                              endTime: end,
+                              subject: _titleController.text,
+                              notes: _descController.text,
+                              color: color,
+                              id: id,
+                              resourceIds: categoryId == null ? null : [categoryId as Object],
+                              isAllDay: allDay,
+                              location: _locationController.text,
+                              recurrenceRule: parseRRULE(rrule),
+                            ),
+                          );
+                        } else {
+                          widget.events.changeEvent(
+                            idToIndex("events", id),
+                            Appointment(
+                              startTime: start,
+                              endTime: end,
+                              subject: _titleController.text,
+                              notes: _descController.text,
+                              color: color,
+                              id: id,
+                              resourceIds: categoryId == null ? null : [categoryId as Object],
+                              isAllDay: allDay,
+                              location: _locationController.text,
+                              recurrenceRule: parseRRULE(rrule),
+                            ),
+                          );
+                        }
+                        save("events", {
+                          "title": _titleController.text,
+                          "description": _descController.text,
+                          "start": start.toString(),
+                          "end": end.toString(),
+                          "color": color.toARGB32(),
+                          "category": categoryId,
+                          "allDay": allDay,
+                          "location": _locationController.text,
+                          "rrule": rrule
+                        }, id);
+                        
+                        if (
+                          (allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start).isAfter(DateTime.now()) 
+                          && defaultTargetPlatform == TargetPlatform.android
+                        ) {
+                          await widget.plugin.zonedSchedule(
+                            id: id,
+                            title: _titleController.text,
+                            body: _descController.text,
+                            scheduledDate: TZDateTime.from(allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start, widget.location), 
+                            notificationDetails: details, 
+                            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
+                          );
+                        }
+  
+                        if (!context.mounted) return;
+                        Navigator.pop(context);
+                      },
+                      child: const Text("Submit"),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
+      )
     );
   }
 }
