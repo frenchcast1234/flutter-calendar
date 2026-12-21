@@ -18,6 +18,11 @@ String parseRRULE(Map<String, dynamic> event) {
   return val;
 }
 
+enum RepeatType {
+  count,
+  until
+}
+
 class NewEvent extends StatefulWidget {
   final Event events;
   final Appointment? toChange;
@@ -46,6 +51,8 @@ class _NewEventState extends State<NewEvent> {
   late String freq;
   late int interval;
   late int count;
+  late DateTime until;
+  late RepeatType repeatType;
 
   @override
   void initState() {
@@ -68,12 +75,14 @@ class _NewEventState extends State<NewEvent> {
     freq = "DAILY";
     interval = 1;
     count = 10;
+    repeatType = .count;
+    until = DateTime.now().add(Duration(days: 7));
     super.initState();
   }
 
-  String toStringDate(DateTime? date) {
+  String toStringDate(DateTime? date, {bool onlyDate = false}) {
     if (date == null) return "error";
-    if (allDay) {
+    if (allDay || onlyDate) {
       return "${date.day}/${date.month}/${date.year}";
     } else if (getValue("settings.24HoursMode")) {
       return "${date.hour}:${date.minute} ${date.day}/${date.month}/${date.year}";
@@ -324,35 +333,7 @@ class _NewEventState extends State<NewEvent> {
                               ],
                               onSelected: (value) => setState(() => freq = value ?? freq),
                             ),
-                            // switch (freq) {
-                            //   "DAILY" => Column(
-                            //     mainAxisSize: MainAxisSize.min,
-                            //     children: [
-                            //       
-                            //     ],
-                            //   ),
-                            //   "WEEKLY" => Column(
-                            //     mainAxisSize: MainAxisSize.min,
-                            //     children: [
-                            //       
-                            //     ],
-                            //   ),
-                            //   "MONTHLY" => Column(
-                            //     mainAxisSize: MainAxisSize.min,
-                            //     children: [
-                            //       
-                            //     ],
-                            //   ),
-                            //   "YEARLY" => Column(
-                            //     mainAxisSize: MainAxisSize.min,
-                            //     children: [
-                            //       
-                            //     ],
-                            //   ),
-                            //   _ => SizedBox()
-                            // }
                             SizedBox(height: 8),
-                            const Text("Interval"),
                             Row(
                               mainAxisSize: MainAxisSize.max,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -361,7 +342,7 @@ class _NewEventState extends State<NewEvent> {
                                   onPressed: () => setState(() => interval = (interval - 1).clamp(1, 365)), 
                                   icon: const Icon(Icons.remove)
                                 ),
-                                Text(interval.toString()),
+                                Text("Interval : ${interval.toString()}"),
                                 IconButton(
                                   onPressed: () => setState(() => interval = (interval + 1).clamp(1, 9999)), 
                                   icon: const Icon(Icons.add)
@@ -369,22 +350,58 @@ class _NewEventState extends State<NewEvent> {
                               ],
                             ),
                             SizedBox(height: 8),
-                            const Text("Count"),
-                            Row(
-                              mainAxisSize: MainAxisSize.max,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                IconButton(
-                                  onPressed: () => setState(() => count = (count - 1).clamp(2, 365)), 
-                                  icon: const Icon(Icons.remove)
-                                ),
-                                Text(count.toString()),
-                                IconButton(
-                                  onPressed: () => setState(() => count = (count + 1).clamp(2, 9999)), 
-                                  icon: const Icon(Icons.add)
-                                ),
-                              ],
-                            ),
+                            RadioGroup<RepeatType>(
+                              groupValue: repeatType,
+                              onChanged: (RepeatType? value) => setState(() => repeatType = value ?? repeatType), 
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ListTile(
+                                    leading: Radio<RepeatType>(value: .count),
+                                    title: Row(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        IconButton(
+                                          onPressed: () => setState(() => count = (count - 1).clamp(2, 9999)), 
+                                          icon: const Icon(Icons.remove)
+                                        ),
+                                        Text("Count : ${count.toString()}"),
+                                        IconButton(
+                                          onPressed: () => setState(() => count = (count + 1).clamp(2, 9999)), 
+                                          icon: const Icon(Icons.add)
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(height: 8),
+                                  ListTile(
+                                    leading: Radio<RepeatType>(value: .until),
+                                    title: SizedBox(
+                                      width: double.infinity,
+                                      height: 40,
+                                      child: ElevatedButton(
+                                        onPressed: () async {
+                                          DateTime? picked = await showOmniDateTimePicker(
+                                            context: context,
+                                            isShowSeconds: false,
+                                            initialDate: until,
+                                            title: const Text("Repeat until"),
+                                            type: .date,
+                                          );
+                                          if (picked == null || picked.isBefore(DateTime.now())) return;
+                                          setState(() {
+                                            until = picked;
+                                            repeatType = .until;
+                                          });
+                                        }, 
+                                        child: Text("Repeat until : ${toStringDate(until, onlyDate: true)}")
+                                      ),
+                                    )
+                                  )
+                                ],
+                              )
+                            )
                           ],
                         ),
                       )
@@ -409,8 +426,12 @@ class _NewEventState extends State<NewEvent> {
                         Map<String, dynamic> rrule = repeat ? {
                           "freq": freq,
                           "interval": interval,
-                          "count": count,
                         } : {};
+                        if (repeatType == .count) {
+                          rrule["count"] = count;
+                        } else {
+                          rrule["until"] = "${until.year}${until.month.toString().padLeft(2, "0")}${until.day.toString().padLeft(2, "0")}";
+                        }
                         if (widget.toChange?.id == null) {
                           widget.events.addEvent(
                             Appointment(
@@ -423,7 +444,7 @@ class _NewEventState extends State<NewEvent> {
                               resourceIds: categoryId == null ? null : [categoryId as Object],
                               isAllDay: allDay,
                               location: _locationController.text,
-                              recurrenceRule: parseRRULE(rrule),
+                              recurrenceRule: repeat ? parseRRULE(rrule): null,
                             ),
                           );
                         } else {
@@ -439,7 +460,7 @@ class _NewEventState extends State<NewEvent> {
                               resourceIds: categoryId == null ? null : [categoryId as Object],
                               isAllDay: allDay,
                               location: _locationController.text,
-                              recurrenceRule: parseRRULE(rrule),
+                              recurrenceRule: repeat ? parseRRULE(rrule): null,
                             ),
                           );
                         }
