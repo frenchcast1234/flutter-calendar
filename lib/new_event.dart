@@ -53,6 +53,7 @@ class _NewEventState extends State<NewEvent> {
   late int count;
   late DateTime until;
   late RepeatType repeatType;
+  late List<String> weekDays;
 
   @override
   void initState() {
@@ -77,6 +78,7 @@ class _NewEventState extends State<NewEvent> {
     count = 10;
     repeatType = .count;
     until = DateTime.now().add(Duration(days: 7));
+    weekDays = [];
     super.initState();
   }
 
@@ -333,6 +335,127 @@ class _NewEventState extends State<NewEvent> {
                               ],
                               onSelected: (value) => setState(() => freq = value ?? freq),
                             ),
+                            if (freq == "WEEKLY") ...[
+                              SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisSize: MainAxisSize.max,
+                                children: [
+                                  ChoiceChip(
+                                    label: const Text("Monday"), 
+                                    selected: weekDays.contains("MO"),
+                                    onSelected: (_) => setState(() {
+                                      if (weekDays.contains("MO")) {
+                                        weekDays.remove("MO");
+                                      } else {
+                                        weekDays.add("MO");
+                                      }
+                                    }),
+                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
+                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                                    side: BorderSide(
+                                      color: Theme.of(context).colorScheme.scrim
+                                    ),
+                                  ),
+                                  ChoiceChip(
+                                    label: const Text("Tuesday"), 
+                                    selected: weekDays.contains("TU"),
+                                    onSelected: (_) => setState(() {
+                                      if (weekDays.contains("TU")) {
+                                        weekDays.remove("TU");
+                                      } else {
+                                        weekDays.add("TU");
+                                      }
+                                    }),
+                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
+                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                                    side: BorderSide(
+                                      color: Theme.of(context).colorScheme.scrim
+                                    ),
+                                  ),
+                                  ChoiceChip(
+                                    label: const Text("Wednesday"), 
+                                    selected: weekDays.contains("WE"),
+                                    onSelected: (_) => setState(() {
+                                      if (weekDays.contains("WE")) {
+                                        weekDays.remove("WE");
+                                      } else {
+                                        weekDays.add("WE");
+                                      }
+                                    }),
+                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
+                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                                    side: BorderSide(
+                                      color: Theme.of(context).colorScheme.scrim
+                                    ),
+                                  ),
+                                  ChoiceChip(
+                                    label: const Text("Thursday"), 
+                                    selected: weekDays.contains("TH"),
+                                    onSelected: (_) => setState(() {
+                                      if (weekDays.contains("TH")) {
+                                        weekDays.remove("TH");
+                                      } else {
+                                        weekDays.add("TH");
+                                      }
+                                    }),
+                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
+                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                                    side: BorderSide(
+                                      color: Theme.of(context).colorScheme.scrim
+                                    ),
+                                  ),
+                                  ChoiceChip(
+                                    label: const Text("Friday"), 
+                                    selected: weekDays.contains("FR"),
+                                    onSelected: (_) => setState(() {
+                                      if (weekDays.contains("FR")) {
+                                        weekDays.remove("FR");
+                                      } else {
+                                        weekDays.add("FR");
+                                      }
+                                    }),
+                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
+                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                                    side: BorderSide(
+                                      color: Theme.of(context).colorScheme.scrim
+                                    ),
+                                  ),
+                                  ChoiceChip(
+                                    label: const Text("Saturday"), 
+                                    selected: weekDays.contains("SA"),
+                                    onSelected: (_) => setState(() {
+                                      if (weekDays.contains("SA")) {
+                                        weekDays.remove("SA");
+                                      } else {
+                                        weekDays.add("SA");
+                                      }
+                                    }),
+                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
+                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                                    side: BorderSide(
+                                      color: Theme.of(context).colorScheme.scrim
+                                    ),
+                                  ),
+                                  ChoiceChip(
+                                    label: const Text("Sunday"), 
+                                    selected: weekDays.contains("SU"),
+                                    onSelected: (_) => setState(() {
+                                      if (weekDays.contains("SU")) {
+                                        weekDays.remove("SU");
+                                      } else {
+                                        weekDays.add("SU");
+                                      }
+                                    }),
+                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
+                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                                    side: BorderSide(
+                                      color: Theme.of(context).colorScheme.scrim
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                             SizedBox(height: 8),
                             Row(
                               mainAxisSize: MainAxisSize.max,
@@ -431,6 +554,9 @@ class _NewEventState extends State<NewEvent> {
                           rrule["count"] = count;
                         } else {
                           rrule["until"] = "${until.year}${until.month.toString().padLeft(2, "0")}${until.day.toString().padLeft(2, "0")}";
+                        }
+                        if (freq == "WEEKLY") {
+                          rrule["byday"] = weekDays;
                         }
                         if (widget.toChange?.id == null) {
                           widget.events.addEvent(
