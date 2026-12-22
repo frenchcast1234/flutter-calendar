@@ -70,7 +70,7 @@ class _NewEventState extends State<NewEvent> {
     _locationController = TextEditingController(text: widget.toChange?.location);
     color = Color((widget.toChange?.color ?? Colors.blue).toARGB32());
     id = widget.toChange?.id as int? ?? newId();
-    categoryId = widget.toChange?.resourceIds?[0] as String?;
+    categoryId = widget.toChange?.resourceIds?[0] == "null" ? null : widget.toChange?.resourceIds?[0] as String?;
     allDay = widget.toChange?.isAllDay ?? false;
     offset = Duration(
       days: end.day  - start.day,
@@ -78,15 +78,19 @@ class _NewEventState extends State<NewEvent> {
       minutes: end.minute - start.minute,
     );
     repeat = widget.toChange?.recurrenceRule != null;
-    freq = "DAILY";
-    interval = 1;
-    count = 10;
-    repeatType = .count;
+    freq = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["freq"] ?? "DAILY";
+    interval = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["interval"] ?? 1;
+    count = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["count"] ?? 10;
+    repeatType = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?.containsKey("count") ?? true
+        ? .count 
+        : (widget.toChange?.resourceIds?[1] as Map<String, dynamic>).containsKey("until") 
+        ? .until 
+        : .infinite;
     until = DateTime.now().add(Duration(days: 7));
-    weekDays = [];
-    monthDayController = TextEditingController(text: "1");
-    monthDayBool = true;
-    month = 1;
+    weekDays = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["byday"] ?? [];
+    monthDayController = TextEditingController(text: ((widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bymonthday"] ?? start.day).toString());
+    monthDayBool = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bymonthday"] != -1;
+    month = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bymonth"] ?? start.month;
     super.initState();
   }
 
@@ -674,7 +678,10 @@ class _NewEventState extends State<NewEvent> {
                               notes: _descController.text,
                               color: color,
                               id: id,
-                              resourceIds: categoryId == null ? null : [categoryId as Object],
+                              resourceIds: [
+                                if (categoryId != "null" && categoryId != null) categoryId! else "null",
+                                rrule,
+                              ],
                               isAllDay: allDay,
                               location: _locationController.text,
                               recurrenceRule: repeat ? parseRRULE(rrule): null,
@@ -690,7 +697,10 @@ class _NewEventState extends State<NewEvent> {
                               notes: _descController.text,
                               color: color,
                               id: id,
-                              resourceIds: categoryId == null ? null : [categoryId as Object],
+                              resourceIds: [
+                                if (categoryId != "null" && categoryId != null) categoryId! else "null",
+                                rrule,
+                              ],
                               isAllDay: allDay,
                               location: _locationController.text,
                               recurrenceRule: repeat ? parseRRULE(rrule): null,

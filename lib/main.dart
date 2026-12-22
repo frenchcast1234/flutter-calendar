@@ -140,7 +140,10 @@ class _MainPageState extends State<MainPage> {
           notes: value["description"],
           color: Color(value["color"] ?? getCategories()[value["category"].toString()]["color"]),
           id: int.parse(key),
-          resourceIds: value["category"] != null ? [value["category"]] : null,
+          resourceIds: [
+            if (value["category"] != null) value["category"] else "null",
+            value["rrule"],
+          ],
           isAllDay: value["allDay"],
           location: value["location"],
           recurrenceRule: value["rrule"] == {}  || value["rrule"] == null ? null : parseRRULE(value["rrule"])
