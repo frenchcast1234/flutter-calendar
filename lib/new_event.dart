@@ -58,6 +58,7 @@ class _NewEventState extends State<NewEvent> {
   late List<String> weekDays;
   late TextEditingController monthDayController;
   late bool monthDayBool;
+  late int month;
 
   @override
   void initState() {
@@ -85,6 +86,7 @@ class _NewEventState extends State<NewEvent> {
     weekDays = [];
     monthDayController = TextEditingController(text: "1");
     monthDayBool = true;
+    month = 1;
     super.initState();
   }
 
@@ -344,9 +346,9 @@ class _NewEventState extends State<NewEvent> {
                             ),
                             if (freq == "WEEKLY") ...[
                               SizedBox(height: 8),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                mainAxisSize: MainAxisSize.max,
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
                                 children: [
                                   ChoiceChip(
                                     label: const Text("Monday"), 
@@ -482,6 +484,7 @@ class _NewEventState extends State<NewEvent> {
                                           } else if (monthDayController.text.trim() == "0") {
                                             return "Can't be equals to 0";
                                           }
+                                          return null;
                                         },
                                         keyboardType: TextInputType.number,
                                         inputFormatters: [
@@ -511,6 +514,36 @@ class _NewEventState extends State<NewEvent> {
                                   ],
                                 )
                               ),
+                            ],
+                            if (freq == "YEARLY") ...[
+                              SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: List.generate(12, (index) => ChoiceChip(
+                                  label: Text([
+                                    "January",
+                                    "February",
+                                    "March",
+                                    "April",
+                                    "May",
+                                    "June",
+                                    "July",
+                                    "August",
+                                    "September",
+                                    "October",
+                                    "November",
+                                    "December",
+                                  ][index]),
+                                  selected: month == index + 1,
+                                  onSelected: (_) => setState(() => month = index + 1),
+                                  selectedColor: Theme.of(context).colorScheme.inversePrimary,
+                                  backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                                  side: BorderSide(
+                                    color: Theme.of(context).colorScheme.scrim
+                                  ),
+                                )),
+                              )
                             ],
                             SizedBox(height: 8),
                             Row(
@@ -626,8 +659,11 @@ class _NewEventState extends State<NewEvent> {
                             return;
                           }
                           rrule["byday"] = weekDays.join(",");
-                        } else if (freq == "MONTHLY") {
+                        } else if (freq == "MONTHLY" && repeat) {
                           rrule["bymonthday"] = monthDayBool ? int.parse(monthDayController.text) : -1;
+                        } else if (freq == "YEARLY" && repeat) {
+                          rrule["bymonthday"] = start.day;
+                          rrule["bymonth"] = month;
                         }
                         if (widget.toChange?.id == null) {
                           widget.events.addEvent(
