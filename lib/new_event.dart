@@ -20,7 +20,8 @@ String parseRRULE(Map<String, dynamic> event) {
 
 enum RepeatType {
   count,
-  until
+  until,
+  infinite
 }
 
 class NewEvent extends StatefulWidget {
@@ -521,6 +522,11 @@ class _NewEventState extends State<NewEvent> {
                                         child: Text("Repeat until : ${toStringDate(until, onlyDate: true)}")
                                       ),
                                     )
+                                  ),
+                                  SizedBox(height: 8),
+                                  ListTile(
+                                    leading: Radio<RepeatType>(value: .infinite),
+                                    title: const Text("Never end")
                                   )
                                 ],
                               )
@@ -552,10 +558,18 @@ class _NewEventState extends State<NewEvent> {
                         } : {};
                         if (repeatType == .count) {
                           rrule["count"] = count;
-                        } else {
+                        } else if (repeatType == .until) {
                           rrule["until"] = "${until.year}${until.month.toString().padLeft(2, "0")}${until.day.toString().padLeft(2, "0")}";
                         }
-                        if (freq == "WEEKLY") {
+                        if (freq == "WEEKLY" && repeat) {
+                          if (weekDays.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Weekly event but 0 days are defined.")
+                              )
+                            );
+                            return;
+                          }
                           rrule["byday"] = weekDays;
                         }
                         if (widget.toChange?.id == null) {
@@ -599,7 +613,7 @@ class _NewEventState extends State<NewEvent> {
                           "category": categoryId,
                           "allDay": allDay,
                           "location": _locationController.text,
-                          "rrule": rrule
+                          if (repeat) "rrule": rrule
                         }, id);
                         
                         if (

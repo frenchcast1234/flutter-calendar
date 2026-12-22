@@ -143,7 +143,7 @@ class _MainPageState extends State<MainPage> {
           resourceIds: value["category"] != null ? [value["category"]] : null,
           isAllDay: value["allDay"],
           location: value["location"],
-          recurrenceRule: parseRRULE(value["rrule"])
+          recurrenceRule: value["rrule"] == {}  || value["rrule"] == null ? null : parseRRULE(value["rrule"])
         ),
       );
     });
@@ -339,6 +339,7 @@ class _MainPageState extends State<MainPage> {
             );
             return;
           }
+          _controller2.displayDate = details.date;
           await showDialog<void>(
             context: context, 
             builder: (context) => AlertDialog(
