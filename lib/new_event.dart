@@ -94,14 +94,14 @@ class _NewEventState extends State<NewEvent> {
         : (widget.toChange?.resourceIds?[1] as Map<String, dynamic>).containsKey("until") 
         ? .until 
         : .infinite;
-    until = DateTime.now().add(Duration(days: 7));
+    until = DateTime.tryParse((widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["until"] ?? "") ?? DateTime.now().add(Duration(days: 7));
     month = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bymonth"] ?? start.month;
     weekDays = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["byday"]?.toString().split(",") ?? [];
     monthDayController = TextEditingController(text: ((widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bymonthday"] ?? start.day).toString());
     monthDayValue = weekDays.firstOrNull ?? "MO";
     monthDay = monthDayController.text == "-1"
         ? .lastDay
-        : freq == "MONTHLY" && weekDays.isNotEmpty
+        : freq != "WEEKLY" && weekDays.isNotEmpty
         ? .days
         : .fromBeggining;
     if (monthDay == .lastDay) monthDayController.text = start.day.toString();
@@ -205,6 +205,7 @@ class _NewEventState extends State<NewEvent> {
                       if (newStart == null) return;
                       start = newStart;
                       end = start.add(offset);
+                      month = start.month;
                       setState(() {});
                     },
                     child: Text("Start : ${toStringDate(start)}"),
@@ -485,7 +486,7 @@ class _NewEventState extends State<NewEvent> {
                                 ],
                               ),
                             ],
-                            if (freq == "MONTHLY") ...[                              
+                            if (freq == "MONTHLY" || freq == "YEARLY") ...[                              
                               SizedBox(height: 8),
                               RadioGroup<MonthDayType>(
                                 groupValue: monthDay,
@@ -552,7 +553,10 @@ class _NewEventState extends State<NewEvent> {
                                               return ChoiceChip(
                                                 label: Text(days.keys.toList()[index]),
                                                 selected: monthDayValue == days.values.toList()[index],
-                                                onSelected: (_) => setState(() => monthDayValue = days.values.toList()[index]),
+                                                onSelected: (_) => setState(() {
+                                                  monthDayValue = days.values.toList()[index];
+                                                  monthDay = .days;
+                                                }),
                                                 selectedColor: Theme.of(context).colorScheme.inversePrimary,
                                                 backgroundColor: Theme.of(context).colorScheme.inversePrimary,
                                                 side: BorderSide(
@@ -731,7 +735,7 @@ class _NewEventState extends State<NewEvent> {
                               return;
                             }
                             rrule["byday"] = weekDays.join(",");
-                          } else if (freq == "MONTHLY") {
+                          } else if (freq == "MONTHLY" || freq == "YEARLY") {
                             if (monthDay == .fromBeggining) {
                               if ((int.tryParse(monthDayController.text) ?? 0) < 1) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -746,9 +750,12 @@ class _NewEventState extends State<NewEvent> {
                               rrule["byday"] = monthDayValue;
                               rrule["bysetpos"] = setpos == 5 ? -1 : setpos;
                             }
-                          } else if (freq == "YEARLY") {
-                            rrule["bymonthday"] = start.day;
+                          }
+                          if (freq == "YEARLY") {
                             rrule["bymonth"] = month;
+                            if (monthDay == .fromBeggining) {
+                              rrule["bymonthday"] = start.day.clamp(1, DateUtils.getDaysInMonth(2026, month));
+                            }
                           }
                         }
                         if (widget.toChange?.id == null) {
