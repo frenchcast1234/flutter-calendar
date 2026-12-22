@@ -25,6 +25,12 @@ enum RepeatType {
   infinite
 }
 
+enum MonthDayType {
+  fromBeggining,
+  lastDay,
+  days
+}
+
 class NewEvent extends StatefulWidget {
   final Event events;
   final Appointment? toChange;
@@ -57,8 +63,10 @@ class _NewEventState extends State<NewEvent> {
   late RepeatType repeatType;
   late List<String> weekDays;
   late TextEditingController monthDayController;
-  late bool monthDayBool;
+  late MonthDayType monthDay;
+  late String monthDayValue;
   late int month;
+  late int setpos;
 
   @override
   void initState() {
@@ -87,10 +95,18 @@ class _NewEventState extends State<NewEvent> {
         ? .until 
         : .infinite;
     until = DateTime.now().add(Duration(days: 7));
-    weekDays = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["byday"] ?? [];
-    monthDayController = TextEditingController(text: ((widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bymonthday"] ?? start.day).toString());
-    monthDayBool = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bymonthday"] != -1;
     month = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bymonth"] ?? start.month;
+    weekDays = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["byday"]?.toString().split(",") ?? [];
+    monthDayController = TextEditingController(text: ((widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bymonthday"] ?? start.day).toString());
+    monthDayValue = weekDays.firstOrNull ?? "MO";
+    monthDay = monthDayController.text == "-1"
+        ? .lastDay
+        : freq == "MONTHLY" && weekDays.isNotEmpty
+        ? .days
+        : .fromBeggining;
+    if (monthDay == .lastDay) monthDayController.text = start.day.toString();
+    setpos = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bysetpos"] ?? (start.day - 1) ~/ 7 + 1;
+    if (setpos == -1) setpos = 5;
     super.initState();
   }
 
@@ -471,14 +487,14 @@ class _NewEventState extends State<NewEvent> {
                             ],
                             if (freq == "MONTHLY") ...[                              
                               SizedBox(height: 8),
-                              RadioGroup<bool>(
-                                groupValue: monthDayBool,
-                                onChanged: (bool? value) => setState(() => monthDayBool = value ?? monthDayBool), 
+                              RadioGroup<MonthDayType>(
+                                groupValue: monthDay,
+                                onChanged: (value) => setState(() => monthDay = value ?? monthDay), 
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     ListTile(
-                                      leading: Radio<bool>(value: true),
+                                      leading: Radio<MonthDayType>(value: .fromBeggining),
                                       title: TextFormField(
                                         controller: monthDayController,
                                         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -512,9 +528,60 @@ class _NewEventState extends State<NewEvent> {
                                       ),
                                     ),
                                     ListTile(
-                                      leading: Radio<bool>(value: false),
+                                      leading: Radio<MonthDayType>(value: .lastDay),
                                       title: const Text("Last day of the month")
                                     ),
+                                    ListTile(
+                                      leading: Radio<MonthDayType>(value: .days),
+                                      title: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Wrap(
+                                            spacing: 8,
+                                            runSpacing: 4,
+                                            children: List.generate(7, (index) {
+                                              Map<String, String> days = {
+                                                "Monday": "MO",
+                                                "Tuesday": "TU",
+                                                "Wednesday": "WE",
+                                                "Thursday": "TH",
+                                                "Friday": "FR",
+                                                "Saturday": "SA",
+                                                "Sunday": "SU",
+                                              };
+                                              return ChoiceChip(
+                                                label: Text(days.keys.toList()[index]),
+                                                selected: monthDayValue == days.values.toList()[index],
+                                                onSelected: (_) => setState(() => monthDayValue = days.values.toList()[index]),
+                                                selectedColor: Theme.of(context).colorScheme.inversePrimary,
+                                                backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                                                side: BorderSide(
+                                                  color: Theme.of(context).colorScheme.scrim
+                                                ),
+                                              );
+                                            }),
+                                          ),
+                                          SizedBox(height: 8),
+                                          Row(
+                                            children: [
+                                              SizedBox(
+                                                width: 150,
+                                                child: Text(setpos < 5 ? "Position: $setpos" : "Last of the month"),
+                                              ),
+                                              Expanded(
+                                                child: Slider(
+                                                  value: setpos.toDouble(), 
+                                                  min: 1,
+                                                  max: 5,
+                                                  divisions: 4,
+                                                  onChanged: (double value) => setState(() => setpos = value.round()),
+                                                ),
+                                              )
+                                            ],
+                                          )
+                                        ],
+                                      ),
+                                    )
                                   ],
                                 )
                               ),
@@ -648,26 +715,41 @@ class _NewEventState extends State<NewEvent> {
                           "freq": freq,
                           "interval": interval,
                         } : {};
-                        if (repeatType == .count) {
-                          rrule["count"] = count;
-                        } else if (repeatType == .until) {
-                          rrule["until"] = "${until.year}${until.month.toString().padLeft(2, "0")}${until.day.toString().padLeft(2, "0")}";
-                        }
-                        if (freq == "WEEKLY" && repeat) {
-                          if (weekDays.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Weekly event but 0 days are defined.")
-                              )
-                            );
-                            return;
+                        if (repeat) {
+                          if (repeatType == .count) {
+                            rrule["count"] = count;
+                          } else if (repeatType == .until) {
+                            rrule["until"] = "${until.year}${until.month.toString().padLeft(2, "0")}${until.day.toString().padLeft(2, "0")}";
                           }
-                          rrule["byday"] = weekDays.join(",");
-                        } else if (freq == "MONTHLY" && repeat) {
-                          rrule["bymonthday"] = monthDayBool ? int.parse(monthDayController.text) : -1;
-                        } else if (freq == "YEARLY" && repeat) {
-                          rrule["bymonthday"] = start.day;
-                          rrule["bymonth"] = month;
+                          if (freq == "WEEKLY") {
+                            if (weekDays.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Weekly event but 0 days are defined.")
+                                )
+                              );
+                              return;
+                            }
+                            rrule["byday"] = weekDays.join(",");
+                          } else if (freq == "MONTHLY") {
+                            if (monthDay == .fromBeggining) {
+                              if ((int.tryParse(monthDayController.text) ?? 0) < 1) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text("Invalid month day")),
+                                );
+                                return;
+                              }
+                              rrule["bymonthday"] = int.parse(monthDayController.text);
+                            } else if (monthDay == .lastDay) {
+                              rrule["bymonthday"] = -1;
+                            } else {
+                              rrule["byday"] = monthDayValue;
+                              rrule["bysetpos"] = setpos == 5 ? -1 : setpos;
+                            }
+                          } else if (freq == "YEARLY") {
+                            rrule["bymonthday"] = start.day;
+                            rrule["bymonth"] = month;
+                          }
                         }
                         if (widget.toChange?.id == null) {
                           widget.events.addEvent(
