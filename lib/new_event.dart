@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
@@ -55,6 +56,8 @@ class _NewEventState extends State<NewEvent> {
   late DateTime until;
   late RepeatType repeatType;
   late List<String> weekDays;
+  late TextEditingController monthDayController;
+  late bool monthDayBool;
 
   @override
   void initState() {
@@ -80,6 +83,8 @@ class _NewEventState extends State<NewEvent> {
     repeatType = .count;
     until = DateTime.now().add(Duration(days: 7));
     weekDays = [];
+    monthDayController = TextEditingController(text: "1");
+    monthDayBool = true;
     super.initState();
   }
 
@@ -132,6 +137,7 @@ class _NewEventState extends State<NewEvent> {
               children: [
                 TextFormField(
                   controller: _titleController,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return "Please enter a name.";
@@ -457,6 +463,55 @@ class _NewEventState extends State<NewEvent> {
                                 ],
                               ),
                             ],
+                            if (freq == "MONTHLY") ...[                              
+                              SizedBox(height: 8),
+                              RadioGroup<bool>(
+                                groupValue: monthDayBool,
+                                onChanged: (bool? value) => setState(() => monthDayBool = value ?? monthDayBool), 
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ListTile(
+                                      leading: Radio<bool>(value: true),
+                                      title: TextFormField(
+                                        controller: monthDayController,
+                                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                                        validator: (_) {
+                                          if (monthDayController.text.isEmpty) {
+                                            return "Please enter the day's number from the beggining of the month";
+                                          } else if (monthDayController.text.trim() == "0") {
+                                            return "Can't be equals to 0";
+                                          }
+                                        },
+                                        keyboardType: TextInputType.number,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                          TextInputFormatter.withFunction((oldValue, newValue) {
+                                            if (int.tryParse(newValue.text) == null) return newValue;
+                                            String text = int.parse(
+                                              newValue.text
+                                            ).clamp(
+                                              1, 
+                                              DateUtils.getDaysInMonth(start.year, start.month)
+                                            ).toString();
+                                            return TextEditingValue(
+                                              text: text,
+                                              selection: TextSelection.collapsed(offset: text.length)
+                                            );
+                                          })
+                                        ],
+                                        selectAllOnFocus: false,
+                                        decoration: InputDecoration(label: const Text("Month day")),
+                                      ),
+                                    ),
+                                    ListTile(
+                                      leading: Radio<bool>(value: false),
+                                      title: const Text("Last day of the month")
+                                    ),
+                                  ],
+                                )
+                              ),
+                            ],
                             SizedBox(height: 8),
                             Row(
                               mainAxisSize: MainAxisSize.max,
@@ -570,7 +625,9 @@ class _NewEventState extends State<NewEvent> {
                             );
                             return;
                           }
-                          rrule["byday"] = weekDays;
+                          rrule["byday"] = weekDays.join(",");
+                        } else if (freq == "MONTHLY") {
+                          rrule["bymonthday"] = monthDayBool ? int.parse(monthDayController.text) : -1;
                         }
                         if (widget.toChange?.id == null) {
                           widget.events.addEvent(
