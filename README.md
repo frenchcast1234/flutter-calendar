@@ -12,7 +12,7 @@ A separated calender from your system calendar.
 * Set a color to events and categories
 * All day events
 * Notifications (Android only)
-* Repeated events
+* Events repetition
 
 ## How to run and build
 
