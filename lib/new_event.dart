@@ -285,7 +285,7 @@ class _NewEventState extends State<NewEvent> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   mainAxisSize: MainAxisSize.max,
                   children: [
-                    Text("Remind me"),
+                    Text(l10n.new_event_remind_title),
                     Switch(
                       value: remind, 
                       onChanged: (value) => setState(() => remind = value)
