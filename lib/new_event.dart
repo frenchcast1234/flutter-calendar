@@ -716,6 +716,14 @@ class _NewEventState extends State<NewEvent> {
                           ),
                           linux: LinuxNotificationDetails()
                         );
+                        if (_titleController.text.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(l10n.new_event_snackbar4)
+                            )
+                          );
+                          return;
+                        }
                         Map<String, dynamic> rrule = repeat ? {
                           "freq": freq,
                           "interval": interval,

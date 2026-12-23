@@ -120,6 +120,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get new_event_snackbar3 => 'Invalid month day';
 
   @override
+  String get new_event_snackbar4 =>
+      'Can\'t create an event with an empty name.';
+
+  @override
   String get new_event_last_of_the_month => 'Last of the month';
 
   @override

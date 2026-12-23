@@ -287,6 +287,12 @@ abstract class AppLocalizations {
   /// **'Invalid month day'**
   String get new_event_snackbar3;
 
+  /// No description provided for @new_event_snackbar4.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t create an event with an empty name.'**
+  String get new_event_snackbar4;
+
   /// No description provided for @new_event_last_of_the_month.
   ///
   /// In en, this message translates to:

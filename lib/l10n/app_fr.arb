@@ -29,11 +29,12 @@
   "new_event_last_day": "Dernier jour du mois",
   "new_event_position": "Position : {pos}",
   "new_event_delete_tooltip": "Supprimez cet événement",
-  "new_event_validator1": "Pleas enter a name",
+  "new_event_validator1": "Entrez un nom s'il vous plaît",
   "new_event_validator2": "Entrez le numéro du jour depuis le début du mois s'il vous plaît",
   "new_event_snackbar1": "La nouvelle fin est avant de début.",
   "new_event_snackbar2": "Événement quotidiens mais aucun jour n'est défini",
   "new_event_snackbar3": "Jour de mois invalide",
+  "new_event_snackbar4": "Vous ne pouvez pas créer d'événements avec un nom vide.",
   "new_event_last_of_the_month": "Dernier du mois",
 
   "monday": "Lundi",

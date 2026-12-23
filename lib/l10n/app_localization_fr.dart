@@ -105,7 +105,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get new_event_delete_tooltip => 'Supprimez cet événement';
 
   @override
-  String get new_event_validator1 => 'Pleas enter a name';
+  String get new_event_validator1 => 'Entrez un nom s\'il vous plaît';
 
   @override
   String get new_event_validator2 =>
@@ -120,6 +120,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get new_event_snackbar3 => 'Jour de mois invalide';
+
+  @override
+  String get new_event_snackbar4 =>
+      'Vous ne pouvez pas créer d\'événements avec un nom vide.';
 
   @override
   String get new_event_last_of_the_month => 'Dernier du mois';
