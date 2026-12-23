@@ -241,16 +241,27 @@ class _SettingsPageState extends State<SettingsPage> {
                   final Map? imported = await importEvents();
                   if (imported == null) return;
                   final Map categories = getCategories();
-                  imported.forEach((key, value) {
-                    final category = categories.containsKey(value["category"]) ? value["category"] : null;
+                  NotificationDetails details = const NotificationDetails(
+                    android: AndroidNotificationDetails(
+                      "0e9f2cdc", 
+                      "Event notification channel",
+                      channelDescription: "Event description",
+                      importance: Importance.high,
+                    ),
+                    linux: LinuxNotificationDetails()
+                  );
+                  for (MapEntry entry in imported.entries) {
+                    Map value = entry.value;
+                    String? category = categories.containsKey(value["category"]) ? value["category"] : null;
+                    DateTime start = DateTime.parse(value["start"]);
                     widget.events.addEvent(
                       Appointment(
-                        startTime: DateTime.parse(value["start"]),
+                        startTime: start,
                         endTime: DateTime.parse(value["end"]),
                         subject: value["title"],
                         notes: value["description"],
                         color: Color(value["color"] ?? categories[category]?["color"] ?? Colors.blue.toARGB32()),
-                        id: int.parse(key),
+                        id: int.parse(entry.key),
                         resourceIds: [
                           category ?? "null",
                           value["rrule"],
@@ -260,7 +271,20 @@ class _SettingsPageState extends State<SettingsPage> {
                         recurrenceRule: value["rrule"] == null ? null : parseRRULE(value["rrule"]),
                       ),
                     );
-                  });
+                    if (
+                      (value["allDay"] ? DateTime(start.year, start.month, start.day, 0, 0) : start).isAfter(DateTime.now()) 
+                      && defaultTargetPlatform == TargetPlatform.android
+                    ) {
+                      await widget.plugin.zonedSchedule(
+                        id: int.parse(entry.key),
+                        title: value["title"],
+                        body: value["description"],
+                        scheduledDate: TZDateTime.from(value["allDay"] ? DateTime(start.year, start.month, start.day, 0, 0) : start, widget.location), 
+                        notificationDetails: details, 
+                        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
+                      );
+                    }
+                  }
                 },
                 child: Text(l10n.settings_import)
               ),
