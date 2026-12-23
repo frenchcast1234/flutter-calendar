@@ -90,6 +90,9 @@
   "settings_test": "Test de notifications",
   "settings_warning_title": "Attention",
   "settings_warning_content": "Vous êtes sur le point de tout réinitialiser.",
+  "settings_notification_test": "Tester les notifications",
+  "settings_import": "Importer des événements",
+  "settings_export": "Exporter des événements",
 
   "main_tooltip1": "Aujourd'hui",
   "main_tooltip2": "Nouvel événement"

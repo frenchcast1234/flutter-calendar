@@ -272,6 +272,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_warning_content => 'You\'re going to reset everything.';
 
   @override
+  String get settings_notification_test => 'Notifications test';
+
+  @override
+  String get settings_import => 'Import events';
+
+  @override
+  String get settings_export => 'Export events';
+
+  @override
   String get main_tooltip1 => 'Today';
 
   @override

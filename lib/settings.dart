@@ -181,7 +181,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     },
                   );
                 },
-                child: Text(l10n.settings_choose_app_color)
+                child: FittedBox(
+                  fit: .scaleDown,
+                  child: Text(l10n.settings_choose_app_color),
+                )
               ),
             ),
             SizedBox(height: 16),
@@ -217,7 +220,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     );
                   }
                 }, 
-                child: const Text("Test notification")
+                child: Text(l10n.settings_notification_test)
               ),
             ),
             SizedBox(height: 16),
@@ -226,7 +229,7 @@ class _SettingsPageState extends State<SettingsPage> {
               height: 40,
               child: ElevatedButton(
                 onPressed: () => exportEvents(), 
-                child: Text("Export")
+                child: Text(l10n.settings_export)
               ),
             ),
             SizedBox(height: 8),
@@ -259,7 +262,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     );
                   });
                 },
-                child: Text("Import")
+                child: Text(l10n.settings_import)
               ),
             )
           ],

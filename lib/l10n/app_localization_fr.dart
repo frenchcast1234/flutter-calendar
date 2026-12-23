@@ -276,6 +276,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous êtes sur le point de tout réinitialiser.';
 
   @override
+  String get settings_notification_test => 'Tester les notifications';
+
+  @override
+  String get settings_import => 'Importer des événements';
+
+  @override
+  String get settings_export => 'Exporter des événements';
+
+  @override
   String get main_tooltip1 => 'Aujourd\'hui';
 
   @override

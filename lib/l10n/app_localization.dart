@@ -587,6 +587,24 @@ abstract class AppLocalizations {
   /// **'You\'re going to reset everything.'**
   String get settings_warning_content;
 
+  /// No description provided for @settings_notification_test.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications test'**
+  String get settings_notification_test;
+
+  /// No description provided for @settings_import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import events'**
+  String get settings_import;
+
+  /// No description provided for @settings_export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export events'**
+  String get settings_export;
+
   /// No description provided for @main_tooltip1.
   ///
   /// In en, this message translates to:

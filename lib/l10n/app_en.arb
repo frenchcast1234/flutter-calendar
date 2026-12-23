@@ -90,6 +90,9 @@
   "settings_test": "Test notifications",
   "settings_warning_title": "Be careful",
   "settings_warning_content": "You're going to reset everything.",
+  "settings_notification_test": "Notifications test",
+  "settings_import": "Import events",
+  "settings_export": "Export events",
 
   "main_tooltip1": "Today",
   "main_tooltip2": "New event"
