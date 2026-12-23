@@ -2,12 +2,14 @@ import 'package:calendar/l10n/app_localization.dart';
 import 'package:calendar/storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'main.dart';
 import 'package:provider/provider.dart';
 import 'event.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
+import 'new_event.dart';
 
 class SettingsPage extends StatefulWidget {
   final Event events;
@@ -216,6 +218,48 @@ class _SettingsPageState extends State<SettingsPage> {
                   }
                 }, 
                 child: const Text("Test notification")
+              ),
+            ),
+            SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 40,
+              child: ElevatedButton(
+                onPressed: () => exportEvents(), 
+                child: Text("Export")
+              ),
+            ),
+            SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 40,
+              child: ElevatedButton(
+                onPressed: () async {
+                  final Map? imported = await importEvents();
+                  if (imported == null) return;
+                  final Map categories = getCategories();
+                  imported.forEach((key, value) {
+                    final category = categories.containsKey(value["category"]) ? value["category"] : null;
+                    widget.events.addEvent(
+                      Appointment(
+                        startTime: DateTime.parse(value["start"]),
+                        endTime: DateTime.parse(value["end"]),
+                        subject: value["title"],
+                        notes: value["description"],
+                        color: Color(value["color"] ?? categories[category]?["color"] ?? Colors.blue.toARGB32()),
+                        id: int.parse(key),
+                        resourceIds: [
+                          category ?? "null",
+                          value["rrule"],
+                        ],
+                        isAllDay: value["allDay"],
+                        location: value["location"],
+                        recurrenceRule: value["rrule"] == null ? null : parseRRULE(value["rrule"]),
+                      ),
+                    );
+                  });
+                },
+                child: Text("Import")
               ),
             )
           ],

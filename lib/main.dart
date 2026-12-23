@@ -150,7 +150,7 @@ class _MainPageState extends State<MainPage> {
           ],
           isAllDay: value["allDay"],
           location: value["location"],
-          recurrenceRule: value["rrule"] == {}  || value["rrule"] == null ? null : parseRRULE(value["rrule"])
+          recurrenceRule: value["rrule"] == null ? null : parseRRULE(value["rrule"])
         ),
       );
     });

@@ -1,5 +1,9 @@
 import 'dart:convert';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 
 const Map<String, dynamic> data = {
   "settings.theme": false, 
@@ -58,4 +62,32 @@ void resetData() {
 
 Map getCategories() {
   return getValue("categories") as Map? ?? {};
+}
+
+Future<void> exportEvents() async {
+  Map tmp = getValue("events");
+  tmp["00"] = "Calendar00";
+  String datas = jsonEncode(tmp);
+  await FilePicker.saveFile(
+    dialogTitle: 'Please select an output export file:',
+    fileName: 'export.json',
+    bytes: Uint8List.fromList(utf8.encode(datas)),
+    initialDirectory: (await getDownloadsDirectory())?.path
+  );
+}
+
+Future<Map?> importEvents() async {
+  PlatformFile? file = await FilePicker.pickFile(
+    type: .custom,
+    allowedExtensions: ["json"]
+  );
+  if (file == null) return null;
+  
+  final Map<String, dynamic> content = jsonDecode(await File(file.path!).readAsString());
+  if (content.remove("00") != "Calendar00") return null;
+  for (final entry in content.entries) {
+    save("events", entry.value, int.parse(entry.key));
+  }
+  
+  return content;
 }
