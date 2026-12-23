@@ -250,7 +250,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     linux: LinuxNotificationDetails()
                   );
-                  for (MapEntry entry in imported.entries) {
+                  for (MapEntry entry in imported["events"].entries) {
                     Map value = entry.value;
                     String? category = categories.containsKey(value["category"]) ? value["category"] : null;
                     DateTime start = DateTime.parse(value["start"]);

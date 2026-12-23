@@ -65,9 +65,9 @@ Map getCategories() {
 }
 
 Future<void> exportEvents() async {
-  Map tmp = getValue("events");
-  tmp["00"] = "Calendar00";
-  String datas = jsonEncode(tmp);
+  Map events = getValue("events");
+  Map categories = getValue("categories");
+  String datas = jsonEncode({"00": "Calendar00", "events": events, "categories": categories});
   await FilePicker.saveFile(
     dialogTitle: 'Please select an output export file:',
     fileName: 'export.json',
@@ -83,10 +83,13 @@ Future<Map?> importEvents() async {
   );
   if (file == null) return null;
   
-  final Map<String, dynamic> content = jsonDecode(await File(file.path!).readAsString());
+  Map<String, dynamic> content = jsonDecode(await File(file.path!).readAsString());
   if (content.remove("00") != "Calendar00") return null;
-  for (final entry in content.entries) {
+  for (MapEntry entry in content["events"].entries) {
     save("events", entry.value, int.parse(entry.key));
+  }
+  for (MapEntry entry in content["categories"].entries) {
+    save("categories", entry.value, int.parse(entry.key));
   }
   
   return content;
