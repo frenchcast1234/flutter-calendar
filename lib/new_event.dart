@@ -254,43 +254,22 @@ class _NewEventState extends State<NewEvent> {
                   hintText: l10n.pick_a_color,
                   width: double.infinity,
                   initialSelection: color,
-                  dropdownMenuEntries: [
-                    DropdownMenuEntry<Color>(
-                      value: Color((Colors.red).toARGB32()),
-                      label: l10n.red,
-                      leadingIcon: const Icon(Icons.circle, color: Colors.red)
-                    ),
-                    DropdownMenuEntry<Color>(
-                      value: Color((Colors.green).toARGB32()),
-                      label: l10n.green,
-                      leadingIcon: const Icon(Icons.circle, color: Colors.green)
-                    ),
-                    DropdownMenuEntry<Color>(
-                      value: Color((Colors.blue).toARGB32()),
-                      label: l10n.blue,
-                      leadingIcon: const Icon(Icons.circle, color: Colors.blue)
-                    ),
-                    DropdownMenuEntry<Color>(
-                      value: Color((Colors.orange).toARGB32()),
-                      label: l10n.orange,
-                      leadingIcon: const Icon(Icons.circle, color: Colors.orange)
-                    ),
-                    DropdownMenuEntry<Color>(
-                      value: Color((Colors.yellow).toARGB32()),
-                      label: l10n.yellow,
-                      leadingIcon: const Icon(Icons.circle, color: Colors.yellow)
-                    ),
-                    DropdownMenuEntry<Color>(
-                      value: Color((Colors.purple).toARGB32()),
-                      label: l10n.purple,
-                      leadingIcon: const Icon(Icons.circle, color: Colors.purple)
-                    ),
-                    DropdownMenuEntry<Color>(
-                      value: Color((Colors.pink).toARGB32()),
-                      label: l10n.pink,
-                      leadingIcon: const Icon(Icons.circle, color: Colors.pink)
-                    ),
-                  ],
+                  dropdownMenuEntries: List.generate(7, (index) {
+                    Map<String, Color> colors = {
+                      l10n.red: Colors.red,
+                      l10n.green: Colors.green,
+                      l10n.blue: Colors.blue,
+                      l10n.orange: Colors.orange,
+                      l10n.yellow: Colors.yellow,
+                      l10n.purple: Colors.purple,
+                      l10n.pink: Colors.pink,
+                    };
+                    return DropdownMenuEntry(
+                      value: Color(colors.values.toList()[index].toARGB32()), 
+                      label: colors.keys.toList()[index],
+                      leadingIcon: Icon(Icons.circle, color: colors.values.toList()[index])
+                    );
+                  }),
                   onSelected: (value) => setState(() {
                     color = Color((value ?? Colors.blue).toARGB32());
                   }),
@@ -373,15 +352,24 @@ class _NewEventState extends State<NewEvent> {
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 4,
-                                children: [
-                                  ChoiceChip(
-                                    label: Text(l10n.monday), 
-                                    selected: weekDays.contains("MO"),
+                                children: List.generate(7, (index) {
+                                  Map<String, String> days = {
+                                    l10n.monday: "MO",
+                                    l10n.tuesday: "TU",
+                                    l10n.wednesday: "WE",
+                                    l10n.thursday: "TH",
+                                    l10n.friday: "FR",
+                                    l10n.saturday: "SA",
+                                    l10n.sunday: "SU",
+                                  };
+                                  return ChoiceChip(
+                                    label: Text(days.keys.toList()[index]), 
+                                    selected: weekDays.contains(days.values.toList()[index]),
                                     onSelected: (_) => setState(() {
-                                      if (weekDays.contains("MO")) {
-                                        weekDays.remove("MO");
+                                      if (weekDays.contains(days.values.toList()[index])) {
+                                        weekDays.remove(days.values.toList()[index]);
                                       } else {
-                                        weekDays.add("MO");
+                                        weekDays.add(days.values.toList()[index]);
                                       }
                                     }),
                                     selectedColor: Theme.of(context).colorScheme.inversePrimary,
@@ -389,104 +377,8 @@ class _NewEventState extends State<NewEvent> {
                                     side: BorderSide(
                                       color: Theme.of(context).colorScheme.scrim
                                     ),
-                                  ),
-                                  ChoiceChip(
-                                    label: Text(l10n.tuesday), 
-                                    selected: weekDays.contains("TU"),
-                                    onSelected: (_) => setState(() {
-                                      if (weekDays.contains("TU")) {
-                                        weekDays.remove("TU");
-                                      } else {
-                                        weekDays.add("TU");
-                                      }
-                                    }),
-                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
-                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-                                    side: BorderSide(
-                                      color: Theme.of(context).colorScheme.scrim
-                                    ),
-                                  ),
-                                  ChoiceChip(
-                                    label: Text(l10n.wednesday), 
-                                    selected: weekDays.contains("WE"),
-                                    onSelected: (_) => setState(() {
-                                      if (weekDays.contains("WE")) {
-                                        weekDays.remove("WE");
-                                      } else {
-                                        weekDays.add("WE");
-                                      }
-                                    }),
-                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
-                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-                                    side: BorderSide(
-                                      color: Theme.of(context).colorScheme.scrim
-                                    ),
-                                  ),
-                                  ChoiceChip(
-                                    label: Text(l10n.thursday), 
-                                    selected: weekDays.contains("TH"),
-                                    onSelected: (_) => setState(() {
-                                      if (weekDays.contains("TH")) {
-                                        weekDays.remove("TH");
-                                      } else {
-                                        weekDays.add("TH");
-                                      }
-                                    }),
-                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
-                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-                                    side: BorderSide(
-                                      color: Theme.of(context).colorScheme.scrim
-                                    ),
-                                  ),
-                                  ChoiceChip(
-                                    label: Text(l10n.friday), 
-                                    selected: weekDays.contains("FR"),
-                                    onSelected: (_) => setState(() {
-                                      if (weekDays.contains("FR")) {
-                                        weekDays.remove("FR");
-                                      } else {
-                                        weekDays.add("FR");
-                                      }
-                                    }),
-                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
-                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-                                    side: BorderSide(
-                                      color: Theme.of(context).colorScheme.scrim
-                                    ),
-                                  ),
-                                  ChoiceChip(
-                                    label: Text(l10n.saturday), 
-                                    selected: weekDays.contains("SA"),
-                                    onSelected: (_) => setState(() {
-                                      if (weekDays.contains("SA")) {
-                                        weekDays.remove("SA");
-                                      } else {
-                                        weekDays.add("SA");
-                                      }
-                                    }),
-                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
-                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-                                    side: BorderSide(
-                                      color: Theme.of(context).colorScheme.scrim
-                                    ),
-                                  ),
-                                  ChoiceChip(
-                                    label: Text(l10n.sunday), 
-                                    selected: weekDays.contains("SU"),
-                                    onSelected: (_) => setState(() {
-                                      if (weekDays.contains("SU")) {
-                                        weekDays.remove("SU");
-                                      } else {
-                                        weekDays.add("SU");
-                                      }
-                                    }),
-                                    selectedColor: Theme.of(context).colorScheme.inversePrimary,
-                                    backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-                                    side: BorderSide(
-                                      color: Theme.of(context).colorScheme.scrim
-                                    ),
-                                  ),
-                                ],
+                                  );
+                                })
                               ),
                             ],
                             if (freq == "MONTHLY" || freq == "YEARLY") ...[                              
