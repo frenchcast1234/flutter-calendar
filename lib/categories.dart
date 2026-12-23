@@ -52,43 +52,22 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         hintText: l10n.pick_a_color,
                         width: double.infinity,
                         initialSelection: color,
-                        dropdownMenuEntries: [
-                          DropdownMenuEntry<Color>(
-                            value: Colors.red,
-                            label: l10n.red,
-                            trailingIcon: const Icon(Icons.circle, color: Colors.red)
-                          ),
-                          DropdownMenuEntry<Color>(
-                            value: Colors.green,
-                            label: l10n.green,
-                            trailingIcon: const Icon(Icons.circle, color: Colors.green)
-                          ),
-                          DropdownMenuEntry<Color>(
-                            value: Colors.blue,
-                            label: l10n.blue,
-                            trailingIcon: const Icon(Icons.circle, color: Colors.blue)
-                          ),
-                          DropdownMenuEntry<Color>(
-                            value: Colors.orange,
-                            label: l10n.orange,
-                            trailingIcon: const Icon(Icons.circle, color: Colors.orange)
-                          ),
-                          DropdownMenuEntry<Color>(
-                            value: Colors.yellow,
-                            label: l10n.yellow,
-                            trailingIcon: const Icon(Icons.circle, color: Colors.yellow)
-                          ),
-                          DropdownMenuEntry<Color>(
-                            value: Colors.purple,
-                            label: l10n.purple,
-                            trailingIcon: const Icon(Icons.circle, color: Colors.purple)
-                          ),
-                          DropdownMenuEntry<Color>(
-                            value: Colors.pink,
-                            label: l10n.pink,
-                            trailingIcon: const Icon(Icons.circle, color: Colors.pink)
-                          ),
-                        ],
+                        dropdownMenuEntries: List.generate(7, (index) {
+                          Map<String, Color> colors = {
+                            l10n.red: Colors.red,
+                            l10n.green: Colors.green,
+                            l10n.blue: Colors.blue,
+                            l10n.orange: Colors.orange,
+                            l10n.yellow: Colors.yellow,
+                            l10n.purple: Colors.purple,
+                            l10n.pink: Colors.pink,
+                          };
+                          return DropdownMenuEntry<Color>(
+                            value: colors.values.toList()[index],
+                            label: colors.keys.toList()[index],
+                            leadingIcon: Icon(Icons.circle, color: colors.values.toList()[index])
+                          );
+                        }),
                         onSelected: (value) => color = value ?? Colors.blue,
                       ),
                     ],
@@ -171,43 +150,22 @@ class _CategoriesPageState extends State<CategoriesPage> {
                             hintText: l10n.pick_a_color,
                             width: double.infinity,
                             initialSelection: color,
-                            dropdownMenuEntries: [
-                              DropdownMenuEntry<Color>(
-                                value: Color((Colors.red).toARGB32()),
-                                label: l10n.red,
-                                leadingIcon: const Icon(Icons.circle, color: Colors.red)
-                              ),
-                              DropdownMenuEntry<Color>(
-                                value: Color((Colors.green).toARGB32()),
-                                label: l10n.green,
-                                leadingIcon: const Icon(Icons.circle, color: Colors.green)
-                              ),
-                              DropdownMenuEntry<Color>(
-                                value: Color((Colors.blue).toARGB32()),
-                                label: l10n.blue,
-                                leadingIcon: const Icon(Icons.circle, color: Colors.blue)
-                              ),
-                              DropdownMenuEntry<Color>(
-                                value: Color((Colors.orange).toARGB32()),
-                                label: l10n.orange,
-                                leadingIcon: const Icon(Icons.circle, color: Colors.orange)
-                              ),
-                              DropdownMenuEntry<Color>(
-                                value: Color((Colors.yellow).toARGB32()),
-                                label: l10n.yellow,
-                                leadingIcon: const Icon(Icons.circle, color: Colors.yellow)
-                              ),
-                              DropdownMenuEntry<Color>(
-                                value: Color((Colors.purple).toARGB32()),
-                                label: l10n.purple,
-                                leadingIcon: const Icon(Icons.circle, color: Colors.purple)
-                              ),
-                              DropdownMenuEntry<Color>(
-                                value: Color((Colors.pink).toARGB32()),
-                                label: l10n.pink,
-                                leadingIcon: const Icon(Icons.circle, color: Colors.pink)
-                              ),
-                            ],
+                            dropdownMenuEntries: List.generate(7, (index) {
+                              Map<String, Color> colors = {
+                                l10n.red: Colors.red,
+                                l10n.green: Colors.green,
+                                l10n.blue: Colors.blue,
+                                l10n.orange: Colors.orange,
+                                l10n.yellow: Colors.yellow,
+                                l10n.purple: Colors.purple,
+                                l10n.pink: Colors.pink,
+                              };
+                              return DropdownMenuEntry(
+                                value: Color(colors.values.toList()[index].toARGB32()), 
+                                label: colors.keys.toList()[index],
+                                leadingIcon: Icon(Icons.circle, color: colors.values.toList()[index])
+                              );
+                            }),
                             onSelected: (value) => color = Color((value ?? Colors.blue).toARGB32()),
                           ),
                         ],
