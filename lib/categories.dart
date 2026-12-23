@@ -1,3 +1,4 @@
+import 'package:calendar/l10n/app_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'storage.dart';
 
@@ -14,12 +15,14 @@ class _CategoriesPageState extends State<CategoriesPage> {
   
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
     categories = getCategories();
     dismissibleKeys = List.generate(categories.length, (int index) => index);
+    
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Categories",
+          l10n.categories_title,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
@@ -29,60 +32,60 @@ class _CategoriesPageState extends State<CategoriesPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
-            tooltip: "New category",
+            tooltip: l10n.categories_title,
             onPressed: () async {
               Color color = Colors.blue;
               TextEditingController controller = TextEditingController();
               await showDialog<void>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: const Text("New category"),
+                  title: Text(l10n.categories_new),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       TextField(
                         controller: controller,
-                        decoration: const InputDecoration(label: Text("Category name")),
+                        decoration: InputDecoration(label: Text(l10n.categories_name)),
                       ),
                       SizedBox(height: 16),
                       DropdownMenu<Color>(
-                        hintText: "Select a color",
+                        hintText: l10n.pick_a_color,
                         width: double.infinity,
                         initialSelection: color,
                         dropdownMenuEntries: [
                           DropdownMenuEntry<Color>(
                             value: Colors.red,
-                            label: "Red",
+                            label: l10n.red,
                             trailingIcon: const Icon(Icons.circle, color: Colors.red)
                           ),
                           DropdownMenuEntry<Color>(
                             value: Colors.green,
-                            label: "Green",
+                            label: l10n.green,
                             trailingIcon: const Icon(Icons.circle, color: Colors.green)
                           ),
                           DropdownMenuEntry<Color>(
                             value: Colors.blue,
-                            label: "Blue",
+                            label: l10n.blue,
                             trailingIcon: const Icon(Icons.circle, color: Colors.blue)
                           ),
                           DropdownMenuEntry<Color>(
                             value: Colors.orange,
-                            label: "Orange",
+                            label: l10n.orange,
                             trailingIcon: const Icon(Icons.circle, color: Colors.orange)
                           ),
                           DropdownMenuEntry<Color>(
                             value: Colors.yellow,
-                            label: "Yellow",
+                            label: l10n.yellow,
                             trailingIcon: const Icon(Icons.circle, color: Colors.yellow)
                           ),
                           DropdownMenuEntry<Color>(
                             value: Colors.purple,
-                            label: "Purple",
+                            label: l10n.purple,
                             trailingIcon: const Icon(Icons.circle, color: Colors.purple)
                           ),
                           DropdownMenuEntry<Color>(
                             value: Colors.pink,
-                            label: "Pink",
+                            label: l10n.pink,
                             trailingIcon: const Icon(Icons.circle, color: Colors.pink)
                           ),
                         ],
@@ -93,15 +96,15 @@ class _CategoriesPageState extends State<CategoriesPage> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text("Cancel"),
+                      child: Text(l10n.navigation_cancel),
                     ),
                     TextButton(
                       onPressed: () {
                         Navigator.pop(context);
                         if (controller.text.isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Categories must have a name.")
+                            SnackBar(
+                              content: Text(l10n.category_snackbar1)
                             )
                           );
                           return;
@@ -111,7 +114,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                           "title": controller.text,
                         }, newId());
                       }, 
-                      child: const Text("OK")
+                      child: Text(l10n.navigation_ok)
                     ),
                   ],
                 )
@@ -155,53 +158,53 @@ class _CategoriesPageState extends State<CategoriesPage> {
                   await showDialog(
                     context: context, 
                     builder: (builder) => AlertDialog(
-                      title: const Text("Edit"),
+                      title: Text(l10n.category_edit),
                       content: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           TextField(
                             controller: controller,
-                            decoration: const InputDecoration(label: Text("Category name")),
+                            decoration: InputDecoration(label: Text(l10n.categories_name)),
                           ),
                           SizedBox(height: 16),
                           DropdownMenu<Color>(
-                            hintText: "Select a color",
+                            hintText: l10n.pick_a_color,
                             width: double.infinity,
                             initialSelection: color,
                             dropdownMenuEntries: [
                               DropdownMenuEntry<Color>(
                                 value: Color((Colors.red).toARGB32()),
-                                label: "Red",
+                                label: l10n.red,
                                 leadingIcon: const Icon(Icons.circle, color: Colors.red)
                               ),
                               DropdownMenuEntry<Color>(
                                 value: Color((Colors.green).toARGB32()),
-                                label: "Green",
+                                label: l10n.green,
                                 leadingIcon: const Icon(Icons.circle, color: Colors.green)
                               ),
                               DropdownMenuEntry<Color>(
                                 value: Color((Colors.blue).toARGB32()),
-                                label: "Blue",
+                                label: l10n.blue,
                                 leadingIcon: const Icon(Icons.circle, color: Colors.blue)
                               ),
                               DropdownMenuEntry<Color>(
                                 value: Color((Colors.orange).toARGB32()),
-                                label: "Orange",
+                                label: l10n.orange,
                                 leadingIcon: const Icon(Icons.circle, color: Colors.orange)
                               ),
                               DropdownMenuEntry<Color>(
                                 value: Color((Colors.yellow).toARGB32()),
-                                label: "Yellow",
+                                label: l10n.yellow,
                                 leadingIcon: const Icon(Icons.circle, color: Colors.yellow)
                               ),
                               DropdownMenuEntry<Color>(
                                 value: Color((Colors.purple).toARGB32()),
-                                label: "Purple",
+                                label: l10n.purple,
                                 leadingIcon: const Icon(Icons.circle, color: Colors.purple)
                               ),
                               DropdownMenuEntry<Color>(
                                 value: Color((Colors.pink).toARGB32()),
-                                label: "Pink",
+                                label: l10n.pink,
                                 leadingIcon: const Icon(Icons.circle, color: Colors.pink)
                               ),
                             ],
@@ -212,15 +215,15 @@ class _CategoriesPageState extends State<CategoriesPage> {
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text("Cancel"),
+                          child: Text(l10n.navigation_cancel),
                         ),
                         TextButton(
                           onPressed: () {
                             Navigator.pop(context);
                             if (controller.text.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Categories must have a name.")
+                                SnackBar(
+                                  content: Text(l10n.category_snackbar1)
                                 )
                               );
                               return;
@@ -231,7 +234,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                             }, int.parse(categories.keys.toList()[index]));
                             setState(() {});
                           }, 
-                          child: const Text("OK")
+                          child: Text(l10n.navigation_ok)
                         ),
                       ],
                     ),

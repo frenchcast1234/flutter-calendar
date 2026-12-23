@@ -1,6 +1,6 @@
 # Calendar
 
-A separated calender from your system calendar.
+A separated calendar from your system calendar.
 
 ## Features
 * Month, week and day view

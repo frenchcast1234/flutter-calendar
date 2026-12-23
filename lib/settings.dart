@@ -1,3 +1,4 @@
+import 'package:calendar/l10n/app_localization.dart';
 import 'package:calendar/storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +8,6 @@ import 'event.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
-import 'main.dart';
 
 class SettingsPage extends StatefulWidget {
   final Event events;
@@ -22,10 +22,12 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Settings",
+          l10n.settings_title,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
@@ -50,7 +52,7 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 Expanded(
                   child: Text(
-                    "Open a day view for more precision in month and week view", 
+                    l10n.settings_precision, 
                     softWrap: true, 
                     maxLines: 3, 
                     overflow: TextOverflow.ellipsis
@@ -69,7 +71,7 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 Expanded(
                   child: Text(
-                    "24 hours mode", 
+                    l10n.settings_24_hours_mode, 
                     softWrap: true, 
                     maxLines: 3, 
                     overflow: TextOverflow.ellipsis
@@ -90,12 +92,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   await showDialog(
                     context: context, 
                     builder: (context) => AlertDialog(
-                      title: const Text("Be careful"),
-                      content: const Text("This will reset everything."),
+                      title: Text(l10n.settings_warning_title),
+                      content: Text(l10n.settings_warning_content),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(context), 
-                          child: const Text("Cancel")
+                          child: Text(l10n.navigation_cancel)
                         ),
                         TextButton(
                           onPressed: () async {
@@ -107,13 +109,13 @@ class _SettingsPageState extends State<SettingsPage> {
                             MyApp.seedColor.value = Color(getValue("settings.seedColor"));
                             Navigator.pop(context);
                           },
-                          child: const Text("OK"),
+                          child: Text(l10n.navigation_ok),
                         )
                       ],
                     )
                   );
                 },
-                child: const Text("Reset")
+                child: Text(l10n.settings_reset)
               ),
             ),
             SizedBox(height: 16),
@@ -128,7 +130,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     context: context, 
                     builder: (builder) {
                       return AlertDialog(
-                        title: const Text("Choose a color"),
+                        title: Text(l10n.pick_a_color),
                         content: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -163,21 +165,21 @@ class _SettingsPageState extends State<SettingsPage> {
                               context.read<ThemeNotifier>().setMode(initialTheme);
                               Navigator.pop(context);
                             },
-                            child: const Text("Cancel"),
+                            child: Text(l10n.navigation_cancel),
                           ),
                           TextButton(
                             onPressed: () {
                               setValue("settings.seedColor", MyApp.seedColor.value.toARGB32());
                               Navigator.pop(context);
                             }, 
-                            child: const Text("OK")
+                            child: Text(l10n.navigation_ok)
                           ),
                         ],
                       );
                     },
                   );
                 },
-                child: const Text("Choose app color")
+                child: Text(l10n.settings_choose_app_color)
               ),
             ),
             SizedBox(height: 16),

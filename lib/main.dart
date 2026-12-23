@@ -1,4 +1,5 @@
 import 'package:calendar/categories.dart';
+import 'package:calendar/l10n/app_localization.dart';
 import 'package:calendar/settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,7 +78,9 @@ class _MyAppState extends State<MyApp> {
         ColorScheme darkColorScheme = .fromSeed(seedColor: seed, brightness: Brightness.dark);
         
         return MaterialApp(
-          title: 'Flutter Demo',
+          onGenerateTitle: (context) => AppLocalizations.of(context)!.app_title,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           debugShowCheckedModeBanner: false,
           themeMode: context.watch<ThemeNotifier>().mode,
           theme: ThemeData(
@@ -125,6 +128,7 @@ class _MainPageState extends State<MainPage> {
   final CalendarController _controller2 = CalendarController();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final Event events = Event();
+  late final AppLocalizations l10n = AppLocalizations.of(context)!;
 
   @override
   void initState() {
@@ -167,7 +171,7 @@ class _MainPageState extends State<MainPage> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(
-          "Calendar",
+          l10n.app_title,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
@@ -177,7 +181,7 @@ class _MainPageState extends State<MainPage> {
               _controller.displayDate = DateTime.now();
             },
             icon: const Icon(Icons.today),
-            tooltip: "Today",
+            tooltip: l10n.main_tooltip1,
           ),
           IconButton(
             onPressed: () => setState(() {
@@ -194,7 +198,7 @@ class _MainPageState extends State<MainPage> {
               );
             }),
             icon: const Icon(Icons.add),
-            tooltip: "New event",
+            tooltip: l10n.main_tooltip2,
           ),
           SizedBox(width: 8),
         ],
@@ -212,7 +216,7 @@ class _MainPageState extends State<MainPage> {
               children: [
                 if (defaultTargetPlatform == TargetPlatform.android) SizedBox(height: 24),
                 SizedBox(height: 8),
-                const Text("Change calendar view", style: TextStyle(fontSize: 20, fontWeight: .bold)),
+                Text(l10n.drawer_change_calendar_view, style: TextStyle(fontSize: 20, fontWeight: .bold)),
                 SizedBox(height: 8),
                 SizedBox(
                   height: 40,
@@ -224,7 +228,7 @@ class _MainPageState extends State<MainPage> {
                         _controller.view = CalendarView.day;
                         _scaffoldKey.currentState!.closeDrawer();
                       }),
-                      child: const Text("Day"),
+                      child: Text(l10n.drawer_day),
                     ),
                   ),
                 ),
@@ -239,7 +243,7 @@ class _MainPageState extends State<MainPage> {
                         _controller.view = CalendarView.week;
                         _scaffoldKey.currentState!.closeDrawer();
                       }),
-                      child: const Text("Week"),
+                      child: Text(l10n.drawer_week),
                     ),
                   ),
                 ),
@@ -254,7 +258,7 @@ class _MainPageState extends State<MainPage> {
                         _controller.view = CalendarView.month;
                         _scaffoldKey.currentState!.closeDrawer();
                       }),
-                      child: const Text("Month"),
+                      child: Text(l10n.drawer_month),
                     ),
                   ),
                 ),
@@ -280,7 +284,7 @@ class _MainPageState extends State<MainPage> {
                           )
                         );
                       }, 
-                      child: const Text("Categories")
+                      child: Text(l10n.categories_title)
                     ),
                   ),
                 ),
@@ -299,7 +303,7 @@ class _MainPageState extends State<MainPage> {
                           )
                         );
                       }, 
-                      child: const Text("Settings")
+                      child: Text(l10n.settings_title)
                     ),
                   ),
                 ),

@@ -1,3 +1,4 @@
+import 'package:calendar/l10n/app_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,10 +124,12 @@ class _NewEventState extends State<NewEvent> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+  
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "New event",
+          l10n.new_event_title,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
@@ -144,7 +147,7 @@ class _NewEventState extends State<NewEvent> {
                   Navigator.pop(context);
                 }, 
                 icon: const Icon(Icons.delete_outline),
-                tooltip: "Delete this event",
+                tooltip: l10n.new_event_delete_tooltip,
               ),
               SizedBox(width: 8),
             ],
@@ -162,26 +165,26 @@ class _NewEventState extends State<NewEvent> {
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return "Please enter a name.";
+                      return l10n.new_event_validator1;
                     }
                     return null;
                   },
-                  decoration: const InputDecoration(labelText: "Event name"),
+                  decoration: InputDecoration(labelText: l10n.new_event_name),
                 ),
                 TextFormField(
                   controller: _descController,
-                  decoration: const InputDecoration(labelText: "Description"),
+                  decoration: InputDecoration(labelText: l10n.new_event_description),
                 ),
                 TextFormField(
                   controller: _locationController,
-                  decoration: const InputDecoration(labelText: "Location"),
+                  decoration: InputDecoration(labelText: l10n.new_event_location),
                 ),
                 SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   mainAxisSize: MainAxisSize.max,
                   children: [
-                    const Text("Is all day ?"),
+                    Text(l10n.new_event_is_all_day),
                     Switch(
                       value: allDay, 
                       onChanged: (value) => setState(() => allDay = value),
@@ -199,7 +202,7 @@ class _NewEventState extends State<NewEvent> {
                         isShowSeconds: false,
                         initialDate: start,
                         is24HourMode: getValue("settings.24HoursMode"),
-                        title: const Text("Select a start date & time"),
+                        title: Text(l10n.new_event_start_title),
                         type: allDay ? .date : .dateAndTime,
                       );
                       if (newStart == null) return;
@@ -208,7 +211,7 @@ class _NewEventState extends State<NewEvent> {
                       month = start.month;
                       setState(() {});
                     },
-                    child: Text("Start : ${toStringDate(start)}"),
+                    child: Text(l10n.new_event_start(toStringDate(start))),
                   ),
                 ),
                 SizedBox(height: 8),
@@ -222,15 +225,15 @@ class _NewEventState extends State<NewEvent> {
                         isShowSeconds: false,
                         initialDate: end,
                         is24HourMode: getValue("settings.24HoursMode"),
-                        title: const Text("Select an end date & time"),
+                        title: Text(l10n.new_event_end_title),
                         type: allDay ? .date : .dateAndTime,
                       );
                       if (newEnd == null) return;
                       setState(() {
                         if (newEnd.isBefore(start)) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("New end is before start."),
+                            SnackBar(
+                              content: Text(l10n.new_event_snackbar1),
                             )
                           );
                           return;
@@ -243,48 +246,48 @@ class _NewEventState extends State<NewEvent> {
                         );
                       });
                     },
-                    child: Text("End : ${toStringDate(end)}"),
+                    child: Text(l10n.new_event_end(toStringDate(end))),
                   ),
                 ),
                 SizedBox(height: 16),
                 DropdownMenu<Color>(
-                  hintText: "Select a color",
+                  hintText: l10n.pick_a_color,
                   width: double.infinity,
                   initialSelection: color,
                   dropdownMenuEntries: [
                     DropdownMenuEntry<Color>(
                       value: Color((Colors.red).toARGB32()),
-                      label: "Red",
+                      label: l10n.red,
                       leadingIcon: const Icon(Icons.circle, color: Colors.red)
                     ),
                     DropdownMenuEntry<Color>(
                       value: Color((Colors.green).toARGB32()),
-                      label: "Green",
+                      label: l10n.green,
                       leadingIcon: const Icon(Icons.circle, color: Colors.green)
                     ),
                     DropdownMenuEntry<Color>(
                       value: Color((Colors.blue).toARGB32()),
-                      label: "Blue",
+                      label: l10n.blue,
                       leadingIcon: const Icon(Icons.circle, color: Colors.blue)
                     ),
                     DropdownMenuEntry<Color>(
                       value: Color((Colors.orange).toARGB32()),
-                      label: "Orange",
+                      label: l10n.orange,
                       leadingIcon: const Icon(Icons.circle, color: Colors.orange)
                     ),
                     DropdownMenuEntry<Color>(
                       value: Color((Colors.yellow).toARGB32()),
-                      label: "Yellow",
+                      label: l10n.yellow,
                       leadingIcon: const Icon(Icons.circle, color: Colors.yellow)
                     ),
                     DropdownMenuEntry<Color>(
                       value: Color((Colors.purple).toARGB32()),
-                      label: "Purple",
+                      label: l10n.purple,
                       leadingIcon: const Icon(Icons.circle, color: Colors.purple)
                     ),
                     DropdownMenuEntry<Color>(
                       value: Color((Colors.pink).toARGB32()),
-                      label: "Pink",
+                      label: l10n.pink,
                       leadingIcon: const Icon(Icons.circle, color: Colors.pink)
                     ),
                   ],
@@ -294,13 +297,13 @@ class _NewEventState extends State<NewEvent> {
                 ),
                 SizedBox(height: 8),
                 DropdownMenu<String?>(
-                  hintText: "Select a category",
+                  hintText: l10n.category_pick,
                   width: double.infinity,
                   initialSelection: categoryId,
                   dropdownMenuEntries: [
                     DropdownMenuEntry(
                       value: null, 
-                      label: "No category"
+                      label: l10n.new_event_no_category
                     ),
                     for (String key in getCategories().keys) ...[
                       DropdownMenuEntry(
@@ -323,7 +326,7 @@ class _NewEventState extends State<NewEvent> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text("Repeat"),
+                        Text(l10n.new_event_repetition),
                         Switch(
                           value: repeat, 
                           onChanged: (value) => setState(() => repeat = value)
@@ -341,26 +344,26 @@ class _NewEventState extends State<NewEvent> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text("Frequence"),
+                            Text(l10n.new_event_frequence),
                             DropdownMenu<String?>(
                               initialSelection: freq,
                               width: double.infinity,
                               dropdownMenuEntries: [
                                 DropdownMenuEntry(
                                   value: "DAILY", 
-                                  label: "Daily"
+                                  label: l10n.new_event_daily
                                 ),
                                 DropdownMenuEntry(
                                   value: "WEEKLY", 
-                                  label: "Weekly"
+                                  label: l10n.new_event_weekly
                                 ),
                                 DropdownMenuEntry(
                                   value: "MONTHLY", 
-                                  label: "Monthly"
+                                  label: l10n.new_event_monthly
                                 ),
                                 DropdownMenuEntry(
                                   value: "YEARLY", 
-                                  label: "Yearly"
+                                  label: l10n.new_event_yearly
                                 ),
                               ],
                               onSelected: (value) => setState(() => freq = value ?? freq),
@@ -372,7 +375,7 @@ class _NewEventState extends State<NewEvent> {
                                 runSpacing: 4,
                                 children: [
                                   ChoiceChip(
-                                    label: const Text("Monday"), 
+                                    label: Text(l10n.monday), 
                                     selected: weekDays.contains("MO"),
                                     onSelected: (_) => setState(() {
                                       if (weekDays.contains("MO")) {
@@ -388,7 +391,7 @@ class _NewEventState extends State<NewEvent> {
                                     ),
                                   ),
                                   ChoiceChip(
-                                    label: const Text("Tuesday"), 
+                                    label: Text(l10n.tuesday), 
                                     selected: weekDays.contains("TU"),
                                     onSelected: (_) => setState(() {
                                       if (weekDays.contains("TU")) {
@@ -404,7 +407,7 @@ class _NewEventState extends State<NewEvent> {
                                     ),
                                   ),
                                   ChoiceChip(
-                                    label: const Text("Wednesday"), 
+                                    label: Text(l10n.wednesday), 
                                     selected: weekDays.contains("WE"),
                                     onSelected: (_) => setState(() {
                                       if (weekDays.contains("WE")) {
@@ -420,7 +423,7 @@ class _NewEventState extends State<NewEvent> {
                                     ),
                                   ),
                                   ChoiceChip(
-                                    label: const Text("Thursday"), 
+                                    label: Text(l10n.thursday), 
                                     selected: weekDays.contains("TH"),
                                     onSelected: (_) => setState(() {
                                       if (weekDays.contains("TH")) {
@@ -436,7 +439,7 @@ class _NewEventState extends State<NewEvent> {
                                     ),
                                   ),
                                   ChoiceChip(
-                                    label: const Text("Friday"), 
+                                    label: Text(l10n.friday), 
                                     selected: weekDays.contains("FR"),
                                     onSelected: (_) => setState(() {
                                       if (weekDays.contains("FR")) {
@@ -452,7 +455,7 @@ class _NewEventState extends State<NewEvent> {
                                     ),
                                   ),
                                   ChoiceChip(
-                                    label: const Text("Saturday"), 
+                                    label: Text(l10n.saturday), 
                                     selected: weekDays.contains("SA"),
                                     onSelected: (_) => setState(() {
                                       if (weekDays.contains("SA")) {
@@ -468,7 +471,7 @@ class _NewEventState extends State<NewEvent> {
                                     ),
                                   ),
                                   ChoiceChip(
-                                    label: const Text("Sunday"), 
+                                    label: Text(l10n.sunday), 
                                     selected: weekDays.contains("SU"),
                                     onSelected: (_) => setState(() {
                                       if (weekDays.contains("SU")) {
@@ -501,9 +504,7 @@ class _NewEventState extends State<NewEvent> {
                                         autovalidateMode: AutovalidateMode.onUserInteraction,
                                         validator: (_) {
                                           if (monthDayController.text.isEmpty) {
-                                            return "Please enter the day's number from the beggining of the month";
-                                          } else if (monthDayController.text.trim() == "0") {
-                                            return "Can't be equals to 0";
+                                            return l10n.new_event_validator2;
                                           }
                                           return null;
                                         },
@@ -525,12 +526,12 @@ class _NewEventState extends State<NewEvent> {
                                           })
                                         ],
                                         selectAllOnFocus: false,
-                                        decoration: InputDecoration(label: const Text("Month day")),
+                                        decoration: InputDecoration(label: Text(l10n.new_event_month_day)),
                                       ),
                                     ),
                                     ListTile(
                                       leading: Radio<MonthDayType>(value: .lastDay),
-                                      title: const Text("Last day of the month")
+                                      title: Text(l10n.new_event_last_day)
                                     ),
                                     ListTile(
                                       leading: Radio<MonthDayType>(value: .days),
@@ -542,13 +543,13 @@ class _NewEventState extends State<NewEvent> {
                                             runSpacing: 4,
                                             children: List.generate(7, (index) {
                                               Map<String, String> days = {
-                                                "Monday": "MO",
-                                                "Tuesday": "TU",
-                                                "Wednesday": "WE",
-                                                "Thursday": "TH",
-                                                "Friday": "FR",
-                                                "Saturday": "SA",
-                                                "Sunday": "SU",
+                                                l10n.monday: "MO",
+                                                l10n.tuesday: "TU",
+                                                l10n.wednesday: "WE",
+                                                l10n.thursday: "TH",
+                                                l10n.friday: "FR",
+                                                l10n.saturday: "SA",
+                                                l10n.sunday: "SU",
                                               };
                                               return ChoiceChip(
                                                 label: Text(days.keys.toList()[index]),
@@ -570,7 +571,7 @@ class _NewEventState extends State<NewEvent> {
                                             children: [
                                               SizedBox(
                                                 width: 150,
-                                                child: Text(setpos < 5 ? "Position: $setpos" : "Last of the month"),
+                                                child: Text(setpos < 5 ? l10n.new_event_position(setpos) : l10n.new_event_last_of_the_month),
                                               ),
                                               Expanded(
                                                 child: Slider(
@@ -597,18 +598,18 @@ class _NewEventState extends State<NewEvent> {
                                 runSpacing: 4,
                                 children: List.generate(12, (index) => ChoiceChip(
                                   label: Text([
-                                    "January",
-                                    "February",
-                                    "March",
-                                    "April",
-                                    "May",
-                                    "June",
-                                    "July",
-                                    "August",
-                                    "September",
-                                    "October",
-                                    "November",
-                                    "December",
+                                    l10n.january,
+                                    l10n.february,
+                                    l10n.march,
+                                    l10n.april,
+                                    l10n.may,
+                                    l10n.june,
+                                    l10n.july,
+                                    l10n.august,
+                                    l10n.september,
+                                    l10n.october,
+                                    l10n.november,
+                                    l10n.december,
                                   ][index]),
                                   selected: month == index + 1,
                                   onSelected: (_) => setState(() => month = index + 1),
@@ -629,7 +630,7 @@ class _NewEventState extends State<NewEvent> {
                                   onPressed: () => setState(() => interval = (interval - 1).clamp(1, 365)), 
                                   icon: const Icon(Icons.remove)
                                 ),
-                                Text("Interval : ${interval.toString()}"),
+                                Text(l10n.new_event_interval(interval.toString())),
                                 IconButton(
                                   onPressed: () => setState(() => interval = (interval + 1).clamp(1, 9999)), 
                                   icon: const Icon(Icons.add)
@@ -653,7 +654,7 @@ class _NewEventState extends State<NewEvent> {
                                           onPressed: () => setState(() => count = (count - 1).clamp(2, 9999)), 
                                           icon: const Icon(Icons.remove)
                                         ),
-                                        Text("Count : ${count.toString()}"),
+                                        Text(l10n.new_event_count(count.toString())),
                                         IconButton(
                                           onPressed: () => setState(() => count = (count + 1).clamp(2, 9999)), 
                                           icon: const Icon(Icons.add)
@@ -673,7 +674,7 @@ class _NewEventState extends State<NewEvent> {
                                             context: context,
                                             isShowSeconds: false,
                                             initialDate: until,
-                                            title: const Text("Repeat until"),
+                                            title: Text(l10n.new_event_until_title),
                                             type: .date,
                                           );
                                           if (picked == null || picked.isBefore(DateTime.now())) return;
@@ -682,14 +683,14 @@ class _NewEventState extends State<NewEvent> {
                                             repeatType = .until;
                                           });
                                         }, 
-                                        child: Text("Repeat until : ${toStringDate(until, onlyDate: true)}")
+                                        child: Text(l10n.new_event_until(toStringDate(until, onlyDate: true)))
                                       ),
                                     )
                                   ),
                                   SizedBox(height: 8),
                                   ListTile(
                                     leading: Radio<RepeatType>(value: .infinite),
-                                    title: const Text("Never end")
+                                    title: Text(l10n.new_event_never_end)
                                   )
                                 ],
                               )
@@ -728,8 +729,8 @@ class _NewEventState extends State<NewEvent> {
                           if (freq == "WEEKLY") {
                             if (weekDays.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Weekly event but 0 days are defined.")
+                                SnackBar(
+                                  content: Text(l10n.new_event_snackbar2)
                                 )
                               );
                               return;
@@ -739,7 +740,9 @@ class _NewEventState extends State<NewEvent> {
                             if (monthDay == .fromBeggining) {
                               if ((int.tryParse(monthDayController.text) ?? 0) < 1) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text("Invalid month day")),
+                                  SnackBar(
+                                    content: Text(l10n.new_event_snackbar3)
+                                  ),
                                 );
                                 return;
                               }
@@ -825,7 +828,7 @@ class _NewEventState extends State<NewEvent> {
                         if (!context.mounted) return;
                         Navigator.pop(context);
                       },
-                      child: const Text("Submit"),
+                      child: Text(l10n.navigation_submit),
                     ),
                   ),
                 ),
