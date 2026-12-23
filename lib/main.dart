@@ -12,6 +12,7 @@ import 'event.dart';
 import 'storage.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 class ThemeNotifier extends ChangeNotifier {
   ThemeMode _mode = getValue("settings.theme") == "light" ? .light : .dark;
@@ -79,7 +80,10 @@ class _MyAppState extends State<MyApp> {
         
         return MaterialApp(
           onGenerateTitle: (context) => AppLocalizations.of(context)!.app_title,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            DefaultMaterialLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           debugShowCheckedModeBanner: false,
           themeMode: context.watch<ThemeNotifier>().mode,
@@ -102,10 +106,12 @@ class _MyAppState extends State<MyApp> {
               )
             )
           ),
-          builder: (context, child) => SafeArea(
-            top: false,
-            bottom: true,
-            child: child!,
+          builder: (context, child) => MaterialUiCompatibilityBridge(
+            child: SafeArea(
+              top: false,
+              bottom: true,
+              child: child!,
+            )
           ),
           home: MainPage(plugin: widget.plugin, location: widget.location),
         );
@@ -146,7 +152,8 @@ class _MainPageState extends State<MainPage> {
           id: int.parse(key),
           resourceIds: [
             if (value["category"] != null) value["category"] else "null",
-            value["rrule"],
+            value["rrule"] ?? "null",
+            value["before"] ?? "null",
           ],
           isAllDay: value["allDay"],
           location: value["location"],

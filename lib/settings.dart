@@ -129,7 +129,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   bool initialTheme = context.read<ThemeNotifier>().mode == .dark;
                   Color initialColor = Color(getValue("settings.seedColor"));
                   await showDialog(
-                    context: context, 
+                    context: context,
+                    barrierDismissible: false,
                     builder: (builder) {
                       return AlertDialog(
                         title: Text(l10n.pick_a_color),
@@ -264,22 +265,37 @@ class _SettingsPageState extends State<SettingsPage> {
                         id: int.parse(entry.key),
                         resourceIds: [
                           category ?? "null",
-                          value["rrule"],
+                          value["rrule"] ?? "null",
+                          value["before"] ?? "null"
                         ],
                         isAllDay: value["allDay"],
                         location: value["location"],
                         recurrenceRule: value["rrule"] == null ? null : parseRRULE(value["rrule"]),
                       ),
                     );
+                    List parts = (value["before"] ?? Duration.zero.toString()).split(":");
                     if (
-                      (value["allDay"] ? DateTime(start.year, start.month, start.day, 0, 0) : start).isAfter(DateTime.now()) 
+                      value["before"] ?? "null" != "null"
+                      && (
+                        value["allDay"] 
+                            ? DateTime(start.year, start.month, start.day, 0, 0) 
+                            : start
+                      ).subtract(
+                        Duration(
+                          hours: int.parse(parts[parts.length - 3]), 
+                          minutes: int.parse(parts[parts.length - 2])
+                        )
+                      ).isAfter(DateTime.now()) 
                       && defaultTargetPlatform == TargetPlatform.android
                     ) {
                       await widget.plugin.zonedSchedule(
                         id: int.parse(entry.key),
                         title: value["title"],
                         body: value["description"],
-                        scheduledDate: TZDateTime.from(value["allDay"] ? DateTime(start.year, start.month, start.day, 0, 0) : start, widget.location), 
+                        scheduledDate: TZDateTime.from((value["allDay"] ? DateTime(start.year, start.month, start.day, 0, 0) : start).subtract(Duration(
+                          hours: int.parse(parts[parts.length - 3]), 
+                          minutes: int.parse(parts[parts.length - 2])
+                        )), widget.location), 
                         notificationDetails: details, 
                         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
                       );

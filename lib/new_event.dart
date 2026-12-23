@@ -1,4 +1,5 @@
 import 'package:calendar/l10n/app_localization.dart';
+import 'package:duration_picker/duration_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,17 @@ enum MonthDayType {
   fromBeggining,
   lastDay,
   days
+}
+
+enum RemindType {
+  m0,
+  m1,
+  m5,
+  m15,
+  m30,
+  m60,
+  j1,
+  custom
 }
 
 class NewEvent extends StatefulWidget {
@@ -68,6 +80,9 @@ class _NewEventState extends State<NewEvent> {
   late String monthDayValue;
   late int month;
   late int setpos;
+  late Duration before;
+  late RemindType beforeType;
+  late bool remind;
 
   @override
   void initState() {
@@ -108,10 +123,26 @@ class _NewEventState extends State<NewEvent> {
     if (monthDay == .lastDay) monthDayController.text = start.day.toString();
     setpos = (widget.toChange?.resourceIds?[1] as Map<String, dynamic>?)?["bysetpos"] ?? (start.day - 1) ~/ 7 + 1;
     if (setpos == -1) setpos = 5;
+    List parts = (widget.toChange?.resourceIds?[2] == "null" ? Duration.zero.toString() : widget.toChange?.resourceIds?[2] as String? ?? Duration.zero.toString()).split(":") ;
+    before = Duration(
+      hours: int.parse(parts[parts.length - 3]), 
+      minutes: int.parse(parts[parts.length - 2]),
+    );
+    beforeType = switch (before.inMinutes) {
+      0 => .m0,
+      1 => .m1,
+      5 => .m5,
+      15 => .m15,
+      30 => .m30,
+      60 => .m60,
+      1440 => .j1,
+      _ => .custom,
+    };
+    remind = widget.toChange?.resourceIds?[2] == "null" ? false : true;
     super.initState();
   }
 
-  String toStringDate(DateTime? date, {bool onlyDate = false}) {
+  String toStringDate(DateTime? date, {bool onlyDate = false, bool onlyTime = false}) {
     if (date == null) return "error";
     if (allDay || onlyDate) {
       return "${date.day}/${date.month}/${date.year}";
@@ -249,6 +280,79 @@ class _NewEventState extends State<NewEvent> {
                     child: Text(l10n.new_event_end(toStringDate(end))),
                   ),
                 ),
+                SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Text("Remind me"),
+                    Switch(
+                      value: remind, 
+                      onChanged: (value) => setState(() => remind = value)
+                    )
+                  ],
+                ),
+                if (remind) ...[
+                  RadioGroup<RemindType>(
+                    onChanged: (value) => setState(() {
+                      if (value == null) return;
+                      beforeType = value;
+                    }), 
+                    groupValue: beforeType,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListTile(
+                          leading: Radio<RemindType>(value: .m0),
+                          title: Text(l10n.new_event_remind0)
+                        ),
+                        ListTile(
+                          leading: Radio<RemindType>(value: .m1),
+                          title: Text(l10n.new_event_remind_minutes(1))
+                        ),
+                        ListTile(
+                          leading: Radio<RemindType>(value: .m5),
+                          title: Text(l10n.new_event_remind_minutes(5))
+                        ),
+                        ListTile(
+                          leading: Radio<RemindType>(value: .m15),
+                          title: Text(l10n.new_event_remind_minutes(15))
+                        ),
+                        ListTile(
+                          leading: Radio<RemindType>(value: .m30),
+                          title: Text(l10n.new_event_remind_minutes(30))
+                        ),
+                        ListTile(
+                          leading: Radio<RemindType>(value: .m60),
+                          title: Text(l10n.new_event_remind_minutes(60))
+                        ),
+                        ListTile(
+                          leading: Radio<RemindType>(value: .j1),
+                          title: Text(l10n.new_event_remind_hours(24))
+                        ),
+                        ListTile(
+                          leading: Radio<RemindType>(value: .custom),
+                          title: SizedBox(
+                            width: double.infinity,
+                            height: 40,
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                before = await showDurationPicker(
+                                  context: context,
+                                  initialTime: before,
+                                  title: Text(l10n.new_event_remind_title)
+                                ) ?? before;
+                                beforeType = .custom;
+                                setState(() {});
+                              },
+                              child: Text(l10n.new_event_remind(before.inHours, before.inMinutes % 60)),
+                            ),
+                          ),
+                        )
+                      ],
+                    )
+                  ),
+                ],
                 SizedBox(height: 16),
                 DropdownMenu<Color>(
                   hintText: l10n.pick_a_color,
@@ -620,6 +724,16 @@ class _NewEventState extends State<NewEvent> {
                           "freq": freq,
                           "interval": interval,
                         } : {};
+                        before = switch (beforeType) {
+                          .m0 => Duration.zero,
+                          .m1 => Duration(minutes: 1),
+                          .m5 => Duration(minutes: 5),
+                          .m15 => Duration(minutes: 15),
+                          .m30 => Duration(minutes: 30),
+                          .m60 => Duration(minutes: 60),
+                          .j1 => Duration(days: 1),
+                          _ => before
+                        };
                         if (repeat) {
                           if (repeatType == .count) {
                             rrule["count"] = count;
@@ -673,6 +787,7 @@ class _NewEventState extends State<NewEvent> {
                               resourceIds: [
                                 if (categoryId != "null" && categoryId != null) categoryId! else "null",
                                 rrule,
+                                remind ? before.toString() : "null",
                               ],
                               isAllDay: allDay,
                               location: _locationController.text,
@@ -692,6 +807,7 @@ class _NewEventState extends State<NewEvent> {
                               resourceIds: [
                                 if (categoryId != "null" && categoryId != null) categoryId! else "null",
                                 rrule,
+                                remind ? before.toString() : "null",
                               ],
                               isAllDay: allDay,
                               location: _locationController.text,
@@ -708,23 +824,25 @@ class _NewEventState extends State<NewEvent> {
                           "category": categoryId,
                           "allDay": allDay,
                           "location": _locationController.text,
+                          "before": remind ? before.toString() : null,
                           if (repeat) "rrule": rrule
                         }, id);
                         
+                        await widget.plugin.cancel(id: id);
                         if (
-                          (allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start).isAfter(DateTime.now()) 
+                          remind 
+                          && (allDay ? DateUtils.dateOnly(start) : start).subtract(before).isAfter(DateTime.now()) 
                           && defaultTargetPlatform == TargetPlatform.android
                         ) {
                           await widget.plugin.zonedSchedule(
                             id: id,
                             title: _titleController.text,
                             body: _descController.text,
-                            scheduledDate: TZDateTime.from(allDay ? DateTime(start.year, start.month, start.day, 0, 0) : start, widget.location), 
-                            notificationDetails: details, 
-                            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
+                            scheduledDate: TZDateTime.from((allDay ? DateUtils.dateOnly(start) : start).subtract(before), widget.location),
+                            notificationDetails: details,
+                            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
                           );
                         }
-  
                         if (!context.mounted) return;
                         Navigator.pop(context);
                       },

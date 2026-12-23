@@ -36,6 +36,11 @@
   "new_event_snackbar3": "Invalid month day",
   "new_event_snackbar4": "Can't create an event with an empty name.",
   "new_event_last_of_the_month": "Last of the month",
+  "new_event_remind": "Remind me {hours}:{minutes} before",
+  "new_event_remind_title": "Remind me",
+  "new_event_remind_minutes": "{minutes} minutes before start",
+  "new_event_remind_hours": "{hours} hours before start",
+  "new_event_remind0": "At the time of the event",
 
   "monday": "Monday",
   "tuesday": "Tuesday",

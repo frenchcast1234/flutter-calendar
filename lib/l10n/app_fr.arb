@@ -36,6 +36,11 @@
   "new_event_snackbar3": "Jour de mois invalide",
   "new_event_snackbar4": "Vous ne pouvez pas créer d'événements avec un nom vide.",
   "new_event_last_of_the_month": "Dernier du mois",
+  "new_event_remind": "Me rappeler {hours}h{minutes} avant.",
+  "new_event_remind_title": "Me rappeler",
+  "new_event_remind_minutes": "{minutes} minutes avant le début",
+  "new_event_remind_hours": "{hours} heures avant le début",
+  "new_event_remind0": "Au moment de l'événement",
 
   "monday": "Lundi",
   "tuesday": "Mardi",

@@ -299,6 +299,36 @@ abstract class AppLocalizations {
   /// **'Last of the month'**
   String get new_event_last_of_the_month;
 
+  /// No description provided for @new_event_remind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me {hours}:{minutes} before'**
+  String new_event_remind(Object hours, Object minutes);
+
+  /// No description provided for @new_event_remind_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get new_event_remind_title;
+
+  /// No description provided for @new_event_remind_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes before start'**
+  String new_event_remind_minutes(Object minutes);
+
+  /// No description provided for @new_event_remind_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours before start'**
+  String new_event_remind_hours(Object hours);
+
+  /// No description provided for @new_event_remind0.
+  ///
+  /// In en, this message translates to:
+  /// **'At the time of the event'**
+  String get new_event_remind0;
+
   /// No description provided for @monday.
   ///
   /// In en, this message translates to:

@@ -127,6 +127,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get new_event_last_of_the_month => 'Last of the month';
 
   @override
+  String new_event_remind(Object hours, Object minutes) {
+    return 'Remind me $hours:$minutes before';
+  }
+
+  @override
+  String get new_event_remind_title => 'Remind me';
+
+  @override
+  String new_event_remind_minutes(Object minutes) {
+    return '$minutes minutes before start';
+  }
+
+  @override
+  String new_event_remind_hours(Object hours) {
+    return '$hours hours before start';
+  }
+
+  @override
+  String get new_event_remind0 => 'At the time of the event';
+
+  @override
   String get monday => 'Monday';
 
   @override

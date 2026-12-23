@@ -49,6 +49,7 @@ dependencies:
   intl: any
   path_provider: ^2.1.7
   file_picker: ^13.6.3
+  duration_picker: ^2.0.0
 
 dev_dependencies:
   flutter_test:
