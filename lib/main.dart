@@ -12,7 +12,6 @@ import 'event.dart';
 import 'storage.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 class ThemeNotifier extends ChangeNotifier {
   ThemeMode _mode = getValue("settings.theme") == "light" ? .light : .dark;
@@ -177,6 +176,7 @@ class _MainPageState extends State<MainPage> {
       key: _scaffoldKey,
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
+        centerTitle: true,
         title: Text(
           l10n.app_title,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
