@@ -98,7 +98,11 @@ class _MyAppState extends State<MyApp> {
                 backgroundColor: lightColorScheme.primary,
                 foregroundColor: lightColorScheme.onPrimary,
               )
-            )
+            ),
+            switchTheme: SwitchThemeData(
+              trackColor: WidgetStatePropertyAll<Color>(lightColorScheme.primary),
+              thumbColor: WidgetStatePropertyAll<Color>(lightColorScheme.onPrimary),
+            ),
           ),
           darkTheme: ThemeData(
             colorScheme: darkColorScheme,
@@ -107,7 +111,11 @@ class _MyAppState extends State<MyApp> {
                 backgroundColor: darkColorScheme.primary,
                 foregroundColor: darkColorScheme.onPrimary,
               )
-            )
+            ),
+            switchTheme: SwitchThemeData(
+              trackColor: WidgetStatePropertyAll<Color>(darkColorScheme.primary),
+              thumbColor: WidgetStatePropertyAll<Color>(darkColorScheme.onPrimary),
+            ),
           ),
           builder: (context, child) => MaterialUiCompatibilityBridge(
             child: SafeArea(

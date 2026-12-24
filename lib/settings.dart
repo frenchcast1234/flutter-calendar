@@ -41,6 +41,9 @@ class _SettingsPageState extends State<SettingsPage> {
           Switch(
             value: context.read<ThemeNotifier>().mode == .dark,
             onChanged: (value) => context.read<ThemeNotifier>().setMode(value),
+            trackColor: WidgetStatePropertyAll<Color>(Theme.of(context).colorScheme.onPrimary),
+            thumbColor: WidgetStatePropertyAll<Color>(Theme.of(context).colorScheme.primary),
+            trackOutlineColor: WidgetStatePropertyAll<Color>(Colors.transparent),
           ),
           SizedBox(width: 8),
         ],
@@ -234,7 +237,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Text(l10n.settings_export)
               ),
             ),
-            SizedBox(height: 8),
+            SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               height: 40,
