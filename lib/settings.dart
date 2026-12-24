@@ -28,6 +28,7 @@ class _SettingsPageState extends State<SettingsPage> {
     
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: Text(
           l10n.settings_title,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),

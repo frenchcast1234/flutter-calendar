@@ -159,6 +159,7 @@ class _NewEventState extends State<NewEvent> {
   
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: Text(
           l10n.new_event_title,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),

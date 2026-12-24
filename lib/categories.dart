@@ -21,6 +21,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
     
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: Text(
           l10n.categories_title,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),

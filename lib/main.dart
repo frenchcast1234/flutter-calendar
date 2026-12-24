@@ -177,6 +177,7 @@ class _MainPageState extends State<MainPage> {
       key: _scaffoldKey,
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
+        centerTitle: true,
         title: Text(
           l10n.app_title,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
