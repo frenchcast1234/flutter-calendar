@@ -12,6 +12,7 @@ const Map<String, dynamic> data = {
   "settings.showDayViewForMorePrecision": true,
   "settings.24HoursMode": true,
   "settings.seedColor": 4280391411,
+  "settings.localeCode": null,
 };
 late SharedPreferences prefs;
 
@@ -23,7 +24,7 @@ Future<void> start() async {
       tmp[key] = value;
     }
   });
-  prefs.setString("data", jsonEncode(tmp));
+  prefs.setString("data", jsonEncode(data));
 }
 
 dynamic getValue(String key) {

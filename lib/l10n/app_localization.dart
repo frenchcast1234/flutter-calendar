@@ -635,6 +635,18 @@ abstract class AppLocalizations {
   /// **'Export events'**
   String get settings_export;
 
+  /// No description provided for @settings_change_language.
+  ///
+  /// In en, this message translates to:
+  /// **'Change current app language'**
+  String get settings_change_language;
+
+  /// No description provided for @settings_system.
+  ///
+  /// In en, this message translates to:
+  /// **'Use system language'**
+  String get settings_system;
+
   /// No description provided for @main_tooltip1.
   ///
   /// In en, this message translates to:

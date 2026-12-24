@@ -305,6 +305,40 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
                 child: Text(l10n.settings_import)
               ),
+            ),
+            SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 40,
+              child: ElevatedButton(
+                onPressed: () async {
+                  Map<String, String?> languages = {
+                    l10n.settings_system: null,
+                    "English": "en",
+                    "Français": "fr",
+                  };
+                  await showModalBottomSheet(
+                    context: context,
+                    sheetAnimationStyle: AnimationStyle(
+                      duration: Duration(milliseconds: 300),
+                      reverseDuration: Duration(milliseconds: 400),
+                    ),
+                    builder: (builder) => Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: List.generate(3, (index) => ListTile(
+                          title: Text(languages.keys.toList()[index]),
+                          onTap: () {
+                            Navigator.pop(builder);
+                            MyApp.localeCode.value = languages.values.toList()[index];
+                          },
+                        )),
+                      ),
+                    )
+                  );
+                }, 
+                child: Text(l10n.settings_change_language)
+              ),
             )
           ],
         ),

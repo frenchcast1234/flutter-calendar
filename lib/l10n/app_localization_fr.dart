@@ -306,6 +306,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_export => 'Exporter des événements';
 
   @override
+  String get settings_change_language => 'Changer la langue de l\'application';
+
+  @override
+  String get settings_system => 'Utiliser le langage du système';
+
+  @override
   String get main_tooltip1 => 'Aujourd\'hui';
 
   @override

@@ -98,6 +98,8 @@
   "settings_notification_test": "Tester les notifications",
   "settings_import": "Importer des événements",
   "settings_export": "Exporter des événements",
+  "settings_change_language": "Changer la langue de l'application",
+  "settings_system": "Utiliser le langage du système",
 
   "main_tooltip1": "Aujourd'hui",
   "main_tooltip2": "Nouvel événement"

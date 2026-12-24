@@ -14,12 +14,12 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart';
 
 class ThemeNotifier extends ChangeNotifier {
-  ThemeMode _mode = getValue("settings.theme") == "light" ? .light : .dark;
+  ThemeMode _mode = !getValue("settings.theme") ? .light : .dark;
   ThemeMode get mode => _mode;
   void setMode(bool dark) {
     _mode = dark ? .dark : .light;
     notifyListeners();
-    setValue("settings.theme", _mode == .light ? "light" : "dark");
+    setValue("settings.theme", _mode == .dark);
   }
 }
 
@@ -62,6 +62,7 @@ class MyApp extends StatefulWidget {
   final FlutterLocalNotificationsPlugin plugin;
   final Location location;
   static final ValueNotifier<Color> seedColor = ValueNotifier(Color(getValue("settings.seedColor")));
+  static final ValueNotifier<String?> localeCode = ValueNotifier(getValue("settings.localeCode"));
   const MyApp({super.key, required this.plugin, required this.location});
 
   @override
@@ -71,14 +72,17 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: MyApp.seedColor, 
-      builder: (context, seed, _) {
-        ColorScheme lightColorScheme = .fromSeed(seedColor: seed);
-        ColorScheme darkColorScheme = .fromSeed(seedColor: seed, brightness: Brightness.dark);
+    return ListenableBuilder(
+      listenable: Listenable.merge([MyApp.seedColor, MyApp.localeCode]), 
+      builder: (context, _) {
+        ColorScheme lightColorScheme = .fromSeed(seedColor: MyApp.seedColor.value);
+        ColorScheme darkColorScheme = .fromSeed(seedColor: MyApp.seedColor.value, brightness: Brightness.dark);
         
         return MaterialApp(
           onGenerateTitle: (context) => AppLocalizations.of(context)!.app_title,
+          locale: MyApp.localeCode.value == null 
+              ? null
+              : Locale(MyApp.localeCode.value!),
           localizationsDelegates: [
             ...AppLocalizations.localizationsDelegates,
             DefaultMaterialLocalizations.delegate,
