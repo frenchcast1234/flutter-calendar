@@ -7,9 +7,9 @@ import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart';
-import 'new_event.dart';
-import 'event.dart';
-import 'storage.dart';
+import 'package:calendar/new_event.dart';
+import 'package:calendar/event.dart';
+import 'package:calendar/storage.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart';
 

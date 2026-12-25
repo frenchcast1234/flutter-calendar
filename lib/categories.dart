@@ -1,6 +1,6 @@
 import 'package:calendar/l10n/app_localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'storage.dart';
+import 'package:calendar/storage.dart';
 
 class CategoriesPage extends StatefulWidget {
   const new({super.key});

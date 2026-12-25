@@ -7,8 +7,8 @@ import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart';
-import 'event.dart';
-import 'storage.dart';
+import 'package:calendar/event.dart';
+import 'package:calendar/storage.dart';
 
 String parseRRULE(Map<String, dynamic> event) {  
   String val = "";

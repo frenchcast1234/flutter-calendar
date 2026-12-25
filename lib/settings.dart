@@ -3,13 +3,13 @@ import 'package:calendar/storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
-import 'main.dart';
+import 'package:calendar/main.dart';
 import 'package:provider/provider.dart';
-import 'event.dart';
+import 'package:calendar/event.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
-import 'new_event.dart';
+import 'package:calendar/new_event.dart';
 
 class SettingsPage extends StatefulWidget {
   final Event events;
