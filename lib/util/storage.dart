@@ -1,8 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 const Map<String, dynamic> data = {
@@ -24,7 +25,7 @@ Future<void> start() async {
       tmp[key] = value;
     }
   });
-  prefs.setString("data", jsonEncode(data));
+  prefs.setString("data", jsonEncode(tmp));
 }
 
 dynamic getValue(String key) {
@@ -44,7 +45,11 @@ void save(String key, Map event, int? id) {
 }
 
 int newId() {
-  return DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  int count = 0;
+  for (Map<String, dynamic> item in getValue("events").values) {
+    count += item["rCount"] as int? ?? 0;
+  }
+  return DateTime.now().millisecondsSinceEpoch ~/ 1000 + count * 4;
 }
 
 int idToIndex(String key, int id) {

@@ -126,6 +126,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous ne pouvez pas créer d\'événements avec un nom vide.';
 
   @override
+  String get new_event_snackbar5 => 'Répétition invalide.';
+
+  @override
   String get new_event_last_of_the_month => 'Dernier du mois';
 
   @override

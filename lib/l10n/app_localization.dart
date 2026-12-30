@@ -293,6 +293,12 @@ abstract class AppLocalizations {
   /// **'Can\'t create an event with an empty name.'**
   String get new_event_snackbar4;
 
+  /// No description provided for @new_event_snackbar5.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid repetition.'**
+  String get new_event_snackbar5;
+
   /// No description provided for @new_event_last_of_the_month.
   ///
   /// In en, this message translates to:

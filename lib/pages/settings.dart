@@ -1,18 +1,20 @@
-import 'package:calendar/l10n/app_localization.dart';
-import 'package:calendar/storage.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:syncfusion_flutter_calendar/calendar.dart';
-import 'package:calendar/main.dart';
-import 'package:provider/provider.dart';
-import 'package:calendar/event.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:timezone/timezone.dart';
-import 'package:flex_color_picker/flex_color_picker.dart';
-import 'package:calendar/new_event.dart';
+
+import 'package:calendar/main.dart';
+import 'package:calendar/l10n/app_localization.dart';
+import 'package:calendar/model/events_manager.dart';
+import 'package:calendar/util/android.dart';
+import 'package:calendar/util/parse.dart';
+import 'package:calendar/util/storage.dart';
+import 'package:calendar/widget/dialogs/color_picker.dart';
 
 class SettingsPage extends StatefulWidget {
-  final Event events;
+  final EventsManager events;
   final FlutterLocalNotificationsPlugin plugin;
   final Location location;
   const new({super.key, required this.events, required this.plugin, required this.location});
@@ -130,58 +132,14 @@ class _SettingsPageState extends State<SettingsPage> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () async {
-                  bool initialTheme = context.read<ThemeNotifier>().mode == .dark;
-                  Color initialColor = Color(getValue("settings.seedColor"));
                   await showDialog(
                     context: context,
                     barrierDismissible: false,
                     builder: (builder) {
-                      return AlertDialog(
-                        title: Text(l10n.pick_a_color),
-                        content: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ColorPicker(
-                              color: MyApp.seedColor.value,
-                              onColorChanged: (color) => setState(() {
-                                MyApp.seedColor.value = color;
-                              }),
-                              pickersEnabled: const {
-                                ColorPickerType.primary: false,
-                                ColorPickerType.accent: false,
-                                ColorPickerType.wheel: true,
-                              },
-                              showColorCode: true,
-                              colorCodeHasColor: true,
-                              enableShadesSelection: false,
-                              copyPasteBehavior: const ColorPickerCopyPasteBehavior(
-                                copyFormat: ColorPickerCopyFormat.hexRRGGBB,
-                                parseShortHexCode: true,
-                              ),
-                            ),
-                            Switch(
-                              value: context.read<ThemeNotifier>().mode == .dark,
-                              onChanged: (value) => context.read<ThemeNotifier>().setMode(value),
-                            ),
-                          ]
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              MyApp.seedColor.value = initialColor;
-                              context.read<ThemeNotifier>().setMode(initialTheme);
-                              Navigator.pop(context);
-                            },
-                            child: Text(l10n.navigation_cancel),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              setValue("settings.seedColor", MyApp.seedColor.value.toARGB32());
-                              Navigator.pop(context);
-                            }, 
-                            child: Text(l10n.navigation_ok)
-                          ),
-                        ],
+                      return ColorPickerDialog(
+                        l10n: l10n, 
+                        events: widget.events,
+                        plugin: widget.plugin
                       );
                     },
                   );
@@ -198,13 +156,8 @@ class _SettingsPageState extends State<SettingsPage> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () async {
-                  NotificationDetails details = const NotificationDetails(
-                    android: AndroidNotificationDetails(
-                      "0e9f2cdc", 
-                      "Event notification channel",
-                      channelDescription: "Event description",
-                      importance: Importance.high,
-                    ),
+                  NotificationDetails details = NotificationDetails(
+                    android: getAndroidDetails(),
                     linux: LinuxNotificationDetails()
                   );
                   await widget.plugin.show(
@@ -243,25 +196,16 @@ class _SettingsPageState extends State<SettingsPage> {
               height: 40,
               child: ElevatedButton(
                 onPressed: () async {
-                  final Map? imported = await importEvents();
+                  Map? imported = await importEvents();
                   if (imported == null) return;
-                  final Map categories = getCategories();
-                  NotificationDetails details = const NotificationDetails(
-                    android: AndroidNotificationDetails(
-                      "0e9f2cdc", 
-                      "Event notification channel",
-                      channelDescription: "Event description",
-                      importance: Importance.high,
-                    ),
-                    linux: LinuxNotificationDetails()
-                  );
+                  Map categories = getCategories();
                   for (MapEntry entry in imported["events"].entries) {
                     Map value = entry.value;
                     String? category = categories.containsKey(value["category"]) ? value["category"] : null;
-                    DateTime start = DateTime.parse(value["start"]);
-                    widget.events.addEvent(
+                    widget.events.changeEvent(
+                      newId(),
                       Appointment(
-                        startTime: start,
+                        startTime: DateTime.parse(value["start"]),
                         endTime: DateTime.parse(value["end"]),
                         subject: value["title"],
                         notes: value["description"],
@@ -277,33 +221,6 @@ class _SettingsPageState extends State<SettingsPage> {
                         recurrenceRule: value["rrule"] == null ? null : parseRRULE(value["rrule"]),
                       ),
                     );
-                    List parts = (value["before"] ?? Duration.zero.toString()).split(":");
-                    if (
-                      value["before"] ?? "null" != "null"
-                      && (
-                        value["allDay"] 
-                            ? DateTime(start.year, start.month, start.day, 0, 0) 
-                            : start
-                      ).subtract(
-                        Duration(
-                          hours: int.parse(parts[parts.length - 3]), 
-                          minutes: int.parse(parts[parts.length - 2])
-                        )
-                      ).isAfter(DateTime.now()) 
-                      && defaultTargetPlatform == TargetPlatform.android
-                    ) {
-                      await widget.plugin.zonedSchedule(
-                        id: int.parse(entry.key),
-                        title: value["title"],
-                        body: value["description"],
-                        scheduledDate: TZDateTime.from((value["allDay"] ? DateTime(start.year, start.month, start.day, 0, 0) : start).subtract(Duration(
-                          hours: int.parse(parts[parts.length - 3]), 
-                          minutes: int.parse(parts[parts.length - 2])
-                        )), widget.location), 
-                        notificationDetails: details, 
-                        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle
-                      );
-                    }
                   }
                 },
                 child: Text(l10n.settings_import)
@@ -332,8 +249,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         children: List.generate(3, (index) => ListTile(
                           title: Text(languages.keys.toList()[index]),
                           onTap: () {
-                            Navigator.pop(builder);
                             MyApp.localeCode.value = languages.values.toList()[index];
+                            setValue("settings.localeCode", MyApp.localeCode.value);
+                            Navigator.pop(builder);
                           },
                         )),
                       ),
